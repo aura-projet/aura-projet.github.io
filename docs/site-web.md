@@ -147,22 +147,23 @@ générateur de QR codes.
 | Clé | Rôle | Effet si vide |
 |---|---|---|
 | `siteUrl` | Adresse publique du site, utilisée dans les QR codes | obligatoire |
-| `supportEmail` | Adresse de support (Proton Mail) | le site affiche « bientôt disponible », pas de QR code support |
+| `supportEmail` | Adresse de support (Gmail d'AURA) | le site affiche « bientôt disponible », pas de QR code support |
 | `satisfaction.externalFormUrl` | Adresse du questionnaire Framaforms (§6) | formulaire intégré au site, qui ne sait pas enregistrer de réponses seul |
 | `satisfaction.endpoint` | Service qui reçoit les réponses du formulaire intégré (mode non utilisé, voir §6.3) | repli sur l'envoi par mail |
 | `socials[].url` | Lien de chaque réseau social | le réseau n'est pas affiché, pas de QR code |
 
-### 5.1 Ajouter l'adresse de support Proton
+### 5.1 Adresse de support
 
-1. Créer le compte sur <https://proton.me/mail> (offre gratuite), par exemple
-   `aura-support@proton.me` si le nom est libre. Pour un compte partagé à
+1. L'adresse de support est `aura.support.ptut@gmail.com`, le compte qui envoie aussi les mails du
+   dashboard. L'ancienne boîte Proton est abandonnée : proton.me interdit aux autres serveurs d'envoyer
+   en son nom, et les mails du dashboard n'arrivaient pas. Pour un compte partagé à
    quatre : mot de passe long rangé dans un gestionnaire de mots de passe
    (KeePassXC, Bitwarden), double authentification activée, phrase de
    récupération conservée hors ligne. Ne jamais mettre le mot de passe dans
    un dépôt ni sur Discord.
 2. Renseigner l'adresse dans `config.json` :
    ```json
-   "supportEmail": "aura-support@proton.me",
+   "supportEmail": "aura.support.ptut@gmail.com",
    ```
 3. Régénérer les QR codes (§7), committer, pousser.
 
@@ -197,7 +198,7 @@ service, les QR codes déjà imprimés restent valables.
 ### 6.1 Créer le questionnaire sur Framaforms
 
 1. Créer un compte sur <https://framaforms.org> avec l'adresse de support
-   Proton (§5.1), pour que le compte appartienne à l'équipe et pas à une
+   (§5.1), pour que le compte appartienne à l'équipe et pas à une
    personne.
 2. Créer un formulaire « Votre avis sur AURA » et recopier les questions
    ci-dessous, dans cet ordre (les mêmes que le formulaire intégré au site) :

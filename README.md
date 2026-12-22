@@ -61,4 +61,4 @@ dans [`docs/site-web.md`](docs/site-web.md).
 
 ## Contact
 
-<aura-support-ptut@proton.me>
+<aura.support.ptut@gmail.com>

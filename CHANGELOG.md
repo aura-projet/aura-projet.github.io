@@ -8,6 +8,12 @@ Rubriques : **Ajouté**, **Modifié**, **Corrigé**, **Supprimé**, **Sécurité
 
 ---
 
+## 2026-12-24 · Pare-feu contrôlé
+
+### Modifié
+
+- Page Sécurité : « Pare-feu du serveur » passe de « En cours » à « En place », après lecture des règles sur le serveur.
+
 ## 2026-12-24 · Attente du formulaire
 
 ### Corrigé

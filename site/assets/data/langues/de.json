@@ -376,7 +376,7 @@
  "Repeated attempts blocked": "Wiederholte Versuche gesperrt",
  "After several failed sign-ins to the server, fail2ban blocks the address for a while.": "Nach mehreren fehlgeschlagenen Anmeldungen am Server sperrt fail2ban die Adresse für eine Weile.",
  "Server firewall": "Firewall des Servers",
- "Refuse all incoming traffic except administration and the dashboard. The rules are written, we still have to check them on the server.": "Alles Eingehende ablehnen, außer Verwaltung und Dashboard. Die Regeln sind geschrieben, wir müssen sie noch auf dem Server prüfen.",
+ "All incoming traffic is refused, except administration from the local network and what goes through our private network.": "Alle eingehenden Verbindungen werden abgelehnt, außer der Verwaltung aus dem lokalen Netz und dem, was über unser privates Netz kommt.",
  "Availability": "Die Verfügbarkeit",
  "If the program crashes, the server restarts it. Kismet also restarts when the antenna comes back.": "Stürzt das Programm ab, startet der Server es neu. Auch Kismet läuft wieder an, sobald die Antenne zurück ist.",
  "AURA watches itself": "AURA überwacht sich selbst",

@@ -33,6 +33,12 @@
 .demande__etat:empty { display: none; }
 .demande__etat[data-ton='ok'] { color: var(--ok); }
 .demande__etat[data-ton='bad'] { color: var(--bad); }
+.demande__secours { display: grid; gap: 12px; justify-items: start; padding: 16px; border-radius: var(--r-2); background: var(--surface); overflow-wrap: anywhere; }
+.demande__fin { display: grid; justify-items: start; gap: 14px; padding: clamp(24px, 4vw, 40px); border-radius: var(--r-3); background: color-mix(in srgb, var(--teinte) 14%, var(--surface)); }
+.demande__fin svg { color: var(--teinte); }
+.demande__fin h2 { outline: none; }
+.demande__fin p { color: var(--ink-2); max-width: 34rem; }
+.demande__fin .btn { margin-top: 8px; }
 @media (max-width: 480px) {
   .demande__types > div { gap: 8px; }
   .demande__types label { min-height: 112px; padding: 14px 12px; gap: 16px; font-size: 1rem; }

@@ -1,10 +1,11 @@
-import { Home, Route, Scale, CircleHelp, Users, Lightbulb } from 'lucide-react';
+import { Home, Route, Scale, CircleHelp, Users, Lightbulb, ShieldCheck } from 'lucide-react';
 
 /** Rubriques du site. La couleur reprend celle de la barre du dashboard. */
 export const rubriques = [
   { cle: 'accueil', href: 'index.html', fr: 'Accueil', en: 'Home', icone: Home, couleur: 'lavande' },
   { cle: 'projet', href: 'le-projet.html', fr: 'Le projet', en: 'The project', icone: Route, couleur: 'sarcelle' },
   { cle: 'comparatif', href: 'comparatif.html', fr: 'Comparatif', en: 'Comparison', icone: Scale, couleur: 'ciel' },
+  { cle: 'securite', href: 'securite.html', fr: 'Sécurité', en: 'Security', icone: ShieldCheck, couleur: 'rose' },
   { cle: 'faq', href: 'faq.html', fr: 'FAQ', en: 'FAQ', icone: CircleHelp, couleur: 'jaune' },
   { cle: 'equipe', href: 'equipe.html', fr: 'Équipe', en: 'Team', icone: Users, couleur: 'vert' },
   { cle: 'idees', href: 'suggestions.html', fr: 'Idées et support', en: 'Ideas and support', icone: Lightbulb, couleur: 'corail' },

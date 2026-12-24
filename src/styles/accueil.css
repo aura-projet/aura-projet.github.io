@@ -51,3 +51,4 @@
 /* La photo est sombre : l’ouverture garde les couleurs sombres dans les deux thèmes. */
 .ouverture-sombre { background: #0d0f14; }
 .heros { --ink: #f1f2f6; --ink-2: #c3c7d2; --ink-3: #a9aebc; --surface: #1a1e27; --surface-2: #232835; --line: #303646; --accent: #b9a3ff; --accent-fort: #cbbaff; --sur-accent: #17121f; background: #0d0f14; color: var(--ink); }
+.suite-materiel { margin-top: 24px; }

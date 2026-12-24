@@ -11,4 +11,27 @@
 .etat--ok::before { background: var(--ton); }
 .etat--warn { --ton: var(--warn); }
 .suite { margin-top: clamp(40px, 5vw, 64px); }
+/* Services : une colonne par machine, reliées par le réseau privé. */
+.machines { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 3vw, 40px); }
+.machine { border-top: 3px solid var(--teinte); }
+.machine__tete { display: grid; grid-template-columns: 26px 1fr; gap: 16px; padding-block: 20px; }
+.machine__tete > svg { margin-top: 3px; color: var(--teinte); }
+.machine h3 { font-size: 1.375rem; }
+.machine p { color: var(--ink-2); }
+.machine li { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 16px; align-items: center; min-height: 84px; padding-block: 14px; border-top: 1px solid var(--line); }
+.machine li strong { font-weight: 600; }
+.machine__logo, .machine__icone { display: grid; place-items: center; width: 46px; height: 46px; border-radius: var(--r-2); }
+.machine__logo { background: #fff; }
+.machine__logo img { width: 28px; height: 28px; object-fit: contain; }
+.machine__icone { background: color-mix(in srgb, var(--teinte) 16%, var(--surface)); color: var(--teinte); }
+.carte-sd { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(28px, 5vw, 64px); align-items: center; margin-top: clamp(44px, 6vw, 80px); }
+.carte-sd .plaque { aspect-ratio: 4 / 3; }
+.carte-sd h3 { font-size: clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem); }
+.carte-sd p { margin-top: 14px; color: var(--ink-2); }
+/* 8 Go sur 32 : le quart de la barre. */
+.jauge { display: grid; grid-template-columns: 1fr 3fr; margin-top: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.jauge span { padding: 10px 12px; background: color-mix(in srgb, var(--c-sarcelle) 20%, var(--surface)); text-align: right; white-space: nowrap; }
+.jauge span:first-child { background: var(--c-sarcelle); color: var(--paper); border-radius: var(--r-2) 0 0 var(--r-2); }
+.jauge span:last-child { border-radius: 0 var(--r-2) var(--r-2) 0; }
+@media (max-width: 860px) { .machines, .carte-sd { grid-template-columns: minmax(0, 1fr); } .machines { gap: 36px; } }
 @media (max-width: 700px) { .situations { grid-template-columns: 1fr; } }

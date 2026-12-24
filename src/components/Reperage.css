@@ -9,7 +9,7 @@
 .repere--inconnu { left: 54.2%; top: 46.5%; width: 9%; height: 22%; }
 .repere__cible { position: absolute; inset: 0; border: 2px solid var(--ton); border-radius: 10px; }
 .repere__fil { position: absolute; background: var(--ton); }
-.repere__carte { position: absolute; display: flex; align-items: center; gap: 12px; padding: 10px 16px 10px 12px; border: 1px solid color-mix(in srgb, var(--ton) 60%, #1a1e27); border-radius: 10px; background: rgb(13 15 20 / 0.92); color: #f1f2f6; white-space: nowrap; line-height: 1.25; }
+.repere__carte { position: absolute; display: flex; width: max-content; align-items: center; gap: 12px; padding: 10px 16px 10px 12px; border: 1px solid color-mix(in srgb, var(--ton) 60%, #1a1e27); border-radius: 10px; background: rgb(13 15 20 / 0.92); color: #f1f2f6; white-space: nowrap; line-height: 1.25; }
 .repere__carte svg { flex: none; color: var(--ton); }
 .repere__carte strong { display: block; font-weight: 600; }
 .repere__carte span span { color: #c3c7d2; font-size: 0.9375rem; }
@@ -35,4 +35,10 @@
   .repere--connus .repere__carte { top: calc(100% + 10px); left: auto; right: 0; transform: none; }
   .repere--inconnu .repere__fil { height: 54px; }
   .repere--inconnu .repere__carte { top: calc(100% + 54px); }
+}
+/* Petits téléphones : la place à gauche de la sonde ne suffit que pour le nom, sans l'icône. */
+@media (max-width: 380px) {
+  .repere--sonde .repere__carte { padding-inline: 9px; font-size: 0.875rem; right: calc(100% + 8px); }
+  .repere--sonde .repere__carte svg { display: none; }
+  .repere--sonde .repere__fil { left: -8px; width: 8px; }
 }

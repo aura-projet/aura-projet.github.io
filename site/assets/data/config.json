@@ -1,12 +1,12 @@
 {
-  "_lisez_moi": "Fichier de configuration unique du site. Adresse de contact : le Gmail d'AURA (la boîte Proton est fermée). Le formulaire utilise désormais un captcha maison, sans service externe. Voir docs/site-web.md.",
+  "_lisez_moi": "Fichier de configuration unique du site. Adresse de contact : le Gmail d'AURA (la boîte Proton est fermée). Le formulaire Idées et support passe par FormSubmit, qui transmet le message à cette adresse. Voir docs/site-web.md.",
 
   "siteUrl": "https://aura-projet.github.io/",
 
   "supportEmail": "aura.support.ptut@gmail.com",
 
   "suggestions": {
-    "endpoint": ""
+    "endpoint": "https://formsubmit.co/ajax/aura.support.ptut@gmail.com"
   },
 
   "socials": [

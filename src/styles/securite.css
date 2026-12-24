@@ -1,0 +1,58 @@
+/* Sécurité */
+.secu-tete { padding-block: clamp(36px, 5vw, 72px) var(--section); }
+.etat { display: inline-flex; align-items: center; gap: 8px; font-size: 0.9375rem; font-weight: 600; color: var(--ton); white-space: nowrap; }
+.etat::before { content: ''; flex: none; width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--ton); }
+.etat--ok { --ton: var(--ok); }
+.etat--ok::before { background: var(--ton); }
+.etat--warn { --ton: var(--warn); }
+.etat--attente { --ton: var(--ink-2); }
+
+/* Le chemin d'accès : quatre étapes sur une ligne, un point avance de l'une à l'autre. */
+.portes { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; margin-top: clamp(36px, 5vw, 60px); }
+.portes li { position: relative; }
+.portes li:not(:last-child)::before { content: ''; position: absolute; left: 64px; right: -28px; top: 31px; height: 2px; background: var(--line); }
+.portes li:not(:last-child)::after { content: ''; position: absolute; left: 64px; top: 27px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); animation: passage 6s linear infinite; opacity: 0; }
+.portes li:first-child::before { background: repeating-linear-gradient(90deg, var(--line) 0 6px, transparent 6px 12px); }
+.portes li:first-child::after { background: var(--bad); animation-name: refus; }
+.portes li:nth-child(2)::after { animation-delay: 1.6s; }
+.portes li:nth-child(3)::after { animation-delay: 3.2s; }
+@keyframes passage { 0% { left: 64px; opacity: 0; } 4%, 23% { opacity: 1; } 27%, 100% { left: calc(100% + 16px); opacity: 0; } }
+/* Depuis Internet, rien ne passe : le point s'arrête à mi-chemin et s'efface. */
+@keyframes refus { 0% { left: 64px; opacity: 0; } 4%, 14% { opacity: 1; } 18%, 100% { left: 58%; opacity: 0; } }
+.portes__icone { display: grid; place-items: center; width: 64px; height: 64px; border-radius: var(--r-3); background: color-mix(in srgb, var(--teinte) 16%, var(--surface)); color: var(--teinte); }
+.portes h2 { margin-top: 18px; font-size: 1.25rem; font-stretch: 100%; letter-spacing: -0.01em; line-height: 1.25; }
+.portes p { margin-top: 6px; color: var(--ink-2); }
+
+.secu { padding-block: clamp(48px, 6vw, 84px); }
+.secu__rang { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); gap: clamp(24px, 5vw, 72px); align-items: start; }
+.secu__titre { position: sticky; top: 104px; display: grid; gap: 16px; }
+.secu__titre svg { color: var(--teinte); }
+.secu li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 4px 20px; padding-block: 20px; border-top: 1px solid var(--line); }
+.secu li:last-child { border-bottom: 1px solid var(--line); }
+.secu li > svg { margin-top: 1px; color: var(--teinte); }
+.secu li p { margin-top: 4px; color: var(--ink-2); max-width: 36rem; }
+.secu li .etat { align-self: start; }
+
+.pannes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+.pannes dt { font-size: 1.1875rem; font-weight: 600; }
+.pannes dd { margin-top: 8px; color: var(--ink-2); }
+.secu__signaler { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: clamp(36px, 5vw, 56px); padding-top: 28px; border-top: 1px solid var(--line); font-weight: 500; }
+
+@media (max-width: 860px) {
+  .portes { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .portes li { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 18px; min-height: 84px; }
+  .portes__icone { width: 56px; height: 56px; }
+  .portes h2 { margin-top: 2px; }
+  .portes li:not(:last-child)::before { left: 27px; right: auto; top: 56px; bottom: -26px; width: 2px; height: auto; }
+  .portes li:first-child::before { background: repeating-linear-gradient(var(--line) 0 6px, transparent 6px 12px); }
+  .portes li:not(:last-child)::after { left: 23px; top: 56px; animation-name: descente; }
+  .portes li:first-child::after { animation-name: arret; }
+  .secu__rang { grid-template-columns: minmax(0, 1fr); }
+  .secu__titre { position: static; grid-template-columns: 40px 1fr; align-items: center; }
+  .secu li { grid-template-columns: 24px minmax(0, 1fr); gap: 8px 16px; }
+  .secu li .etat { grid-column: 2; }
+  .pannes { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+}
+@keyframes descente { 0% { top: 56px; opacity: 0; } 4%, 23% { opacity: 1; } 27%, 100% { top: calc(100% + 16px); opacity: 0; } }
+@keyframes arret { 0% { top: 56px; opacity: 0; } 4%, 14% { opacity: 1; } 18%, 100% { top: 80%; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .portes li::after { display: none; } }

@@ -5,13 +5,19 @@
 .ecrans__onglets button:hover { background: var(--surface-2); color: var(--ink); }
 .ecrans__onglets [aria-selected='true'] { color: var(--ink); border-color: var(--teinte); background: color-mix(in srgb, var(--teinte) 14%, var(--surface)); }
 .ecrans__texte { margin: 20px 0 26px; min-height: 1.55em; color: var(--ink-2); font-size: 1.125rem; }
-.ecrans__scene { position: relative; padding: 0 clamp(60px, 9vw, 120px) 44px 0; animation: ecran-entree 320ms cubic-bezier(0.2, 0.7, 0.2, 1); }
-.ecrans__bureau img { width: 100%; border: 1px solid var(--line); border-radius: var(--r-3); }
-.ecrans__mobile { position: absolute; right: 0; bottom: 0; width: clamp(150px, 20vw, 250px); border: 5px solid #05060a; outline: 1px solid var(--line); border-radius: 26px; }
+.ecrans__cadre { overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-3); background: #0d0f14; }
+.ecrans__cadre img { width: 100%; animation: ecran-entree 320ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+.ecrans__pied { display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: 0.9375rem; color: var(--ink-2); }
+.ecrans__pied > span { display: none; align-items: center; gap: 8px; transition: opacity 200ms ease; }
+.ecrans__pied > span[data-fait] { opacity: 0; }
+.ecrans__pied a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-left: auto; }
 @keyframes ecran-entree { from { opacity: 0; transform: translateY(8px); } }
-@media (max-width: 640px) {
-  .ecrans__scene { padding: 0; display: grid; justify-items: center; }
-  .ecrans__bureau { display: none; }
-  .ecrans__mobile { position: static; width: min(78vw, 320px); }
-  .ecrans__texte { min-height: 4.7em; margin-bottom: 20px; }
+@media (max-width: 860px) {
+  /* Sur téléphone : la même vue d'ordinateur, agrandie, que l'on fait glisser du doigt. */
+  .ecrans__cadre { overflow-x: auto; overscroll-behavior-x: contain; margin-inline: calc(-1 * var(--bord)); border-inline: 0; border-radius: 0; scrollbar-width: none; }
+  .ecrans__cadre::-webkit-scrollbar { display: none; }
+  .ecrans__cadre img { width: 840px; max-width: none; }
+  .ecrans__pied > span { display: inline-flex; }
+  .ecrans__texte { min-height: 4.7em; margin-bottom: 18px; }
 }
+@media (min-width: 641px) and (max-width: 860px) { .ecrans__cadre img { width: 1000px; } .ecrans__texte { min-height: 1.55em; } }

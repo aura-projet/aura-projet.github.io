@@ -8,6 +8,24 @@ Rubriques : **Ajouté**, **Modifié**, **Corrigé**, **Supprimé**, **Sécurité
 
 ---
 
+## 2026-12-24 · Sécurité, demandes en direct et exemples plus clairs
+
+### Ajouté
+
+- Page Sécurité : qui peut entrer, ce que nous gardons, le pare-feu, la disponibilité, et ce qu’il nous reste à faire.
+- Services qui tournent sur le Raspberry Pi et sur le serveur, et raison de la carte microSD de 32 Go.
+- Comparatif : une illustration de ce que voit chaque outil, avec des logos et des exemples de NAC commerciaux.
+
+### Modifié
+
+- « La même alerte, minute par minute » avance avec le défilement, sans bouton, et chaque étape est mieux expliquée.
+- Les demandes partent du formulaire, sans ouvrir la messagerie du visiteur. Elles sont relayées par FormSubmit vers la boîte support.
+- Écrans du dashboard : captures d’ordinateur avec une topologie lisible, des appareils de marques connues, la température et l’état du serveur. Elles se déplacent au doigt sur téléphone.
+
+### Corrigé
+
+- Les étiquettes de la photo d’accueil débordaient de leur cadre sur iPhone, et « Sonde Wi-Fi » sortait de l’écran sous 380 px.
+
 ## 2026-12-24 · Téléphone, cinq langues et matériel au défilement
 
 ### Ajouté

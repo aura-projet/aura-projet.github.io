@@ -19,7 +19,7 @@ Historique des modifications : voir [`CHANGELOG.md`](../CHANGELOG.md).
 | Technologies | Astro et TypeScript pour toutes les pages, React pour les parties interactives, three.js pour la vue 3D du matériel |
 | Dépendances externes chargées par le navigateur | aucune (pas de CDN, pas de Google Fonts, pas de traceur) |
 | Déploiement | GitHub Actions compile le site et publie `dist/` après les changements de la vitrine sur `main` |
-| Idées et support | formulaire du site, envoyé par la messagerie du visiteur, voir §6 |
+| Idées et support | formulaire du site, relayé par FormSubmit vers la boîte support, voir §6 |
 | Fichier à modifier pour le mail et les réseaux | `site/assets/data/config.json` |
 
 L’interface reprend le dashboard AURA : mêmes fonds, même violet pour les
@@ -30,8 +30,9 @@ boutons, mêmes couleurs d’icônes. Les règles sont dans [`DESIGN.md`](../DES
 | Page | Rôle |
 |---|---|
 | `index.html` | Accueil, écrans du dashboard, vue éclatée du matériel, technologies |
-| `le-projet.html` | Fonctionnement, limites et quatre situations détectées |
+| `le-projet.html` | Une alerte minute par minute, quatre situations détectées, services de chaque machine et carte de 32 Go |
 | `comparatif.html`, `faq.html`, `equipe.html` | Comparatif, questions fréquentes et équipe |
+| `securite.html` | Données, systèmes, réseau et pare-feu, disponibilité, avec ce qui est en place, en cours ou prévu |
 | `suggestions.html` | Idées et support |
 | `mentions-legales.html` | Mentions légales et confidentialité |
 | `connexion.html`, `demo.html`, `satisfaction.html` | Anciennes adresses, redirigées. La vitrine ne propose plus de connexion au dashboard. Le QR code « avis » passe par `satisfaction.html?src=qr` |
@@ -143,7 +144,7 @@ générateur de QR codes.
 |---|---|---|
 | `siteUrl` | Adresse publique du site, utilisée dans les QR codes | obligatoire |
 | `supportEmail` | Adresse de support (Gmail d'AURA) | le site affiche « bientôt disponible », pas de QR code support |
-| `suggestions.endpoint` | Formulaire Formspree qui reçoit les idées et demandes d’aide | le site ouvre la messagerie du visiteur |
+| `suggestions.endpoint` | Adresse FormSubmit qui relaie les demandes vers la boîte support | l’envoi échoue, le site propose de copier le texte |
 | `socials[].url` | Lien de chaque réseau social | le réseau n'est pas affiché, pas de QR code |
 
 ### 5.1 Adresse de support
@@ -178,14 +179,25 @@ ligne avec un `id` unique sans espace. Régénérer ensuite les QR codes.
 ## 6. Formulaire Idées et support
 
 GitHub Pages ne fait que servir des fichiers : il ne peut pas enregistrer de
-réponses. Le formulaire de `suggestions.html` prépare donc un mail vers
-`supportEmail`, que le visiteur relit avant de l’envoyer.
+réponses. Le formulaire de `suggestions.html` envoie donc la demande à
+FormSubmit, qui la transmet par mail à la boîte support. La messagerie du
+visiteur ne s’ouvre jamais.
 
-Pour un envoi direct, créer un formulaire sur Formspree et mettre son adresse
-(`https://formspree.io/f/…`) dans `suggestions.endpoint`. Le site demande alors
-l’accord du visiteur. Le domaine est déjà autorisé dans la CSP
-(`astro.config.mjs`). Le site n’affiche jamais qu’un message est parti s’il ne
-l’est pas.
+**Activation, une seule fois** : au premier envoi, FormSubmit écrit à la boîte
+support avec un lien de confirmation. Tant que personne n’a cliqué dessus,
+aucune demande n’est transmise et le site affiche un échec. FormSubmit ne
+demande pas de compte.
+
+Le visiteur donne son accord avant l’envoi, un champ piège et un petit calcul
+écartent les robots. Le site n’affiche « envoyé » que si FormSubmit le
+confirme. Sinon le texte est gardé et peut être copié.
+
+Le mail contient un champ `dashboard`, de la forme `AURA1:…:FIN` : c’est la même
+demande, encodée pour que le dashboard AURA la lise dans la boîte support et
+l’affiche avec la mention « Site vitrine ». Ne pas changer ce format sans
+changer aussi la lecture côté dashboard. Si l’adresse de `suggestions.endpoint`
+change de domaine, il faut aussi modifier la CSP (`astro.config.mjs`) et la
+vérification dans `Demande.tsx`.
 
 ## 7. QR codes
 
@@ -235,8 +247,8 @@ formules toutes faites, espace insécable (`&nbsp;`) avant `: ; ? !`.
 ## 9. Sécurité du site
 
 - **Content-Security-Policy** générée par Astro sur chaque page : scripts,
-  images et requêtes limités au site lui-même, plus `formspree.io` pour
-  l’envoi direct s’il est activé.
+  images et requêtes limités au site lui-même, plus `formsubmit.co` pour
+  l’envoi du formulaire.
 - **Aucune ressource tierce** : la police est servie par le site, pas par
   Google Fonts.
 - **Aucun cookie, aucun outil de statistiques.** Le `localStorage` garde
@@ -244,6 +256,8 @@ formules toutes faites, espace insécable (`&nbsp;`) avant `: ; ? !`.
 - Contenu dynamique inséré avec `textContent` (jamais `innerHTML`) : pas
   d'injection possible depuis la config ou le manifeste des QR codes.
 - Liens externes en `rel="noopener noreferrer"`.
+- Page Sécurité : ne jamais y écrire d’adresse IP, de port, de nom de machine
+  ni de faille encore ouverte.
 - Dépôt public : aucun secret, voir §4.1.
 - Limite connue : GitHub Pages ne permet pas de définir des en-têtes HTTP
   (HSTS, `X-Frame-Options`…). La directive CSP `frame-ancestors` n'est pas

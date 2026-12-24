@@ -1,8 +1,8 @@
 ---
 import Page from '../layouts/Page.astro';
 import '../styles/projet.css';
-import Parcours from '../components/Parcours';
-import { ArrowRight } from 'lucide-react';
+import Frise from '../components/Frise';
+import { ArrowRight, Database, LayoutDashboard, LockKeyhole, RadioTower, RefreshCw, Scale, TerminalSquare } from 'lucide-react';
 
 const situations = [
   { image: 'inconnu', couleur: 'corail', titre: 'Un appareil inconnu', titreEn: 'An unknown device',
@@ -13,6 +13,24 @@ const situations = [
     texte: 'Un poste quitte le réseau, une borne apparaît au même moment. AURA parle d’un partage probable.', en: 'A computer leaves the network and an access point appears at the same moment. AURA reports a probable hotspot.', etat: 'En test', etatEn: 'In testing', ton: 'warn' },
   { image: 'switch', couleur: 'lavande', titre: 'Un switch non déclaré', titreEn: 'An undeclared switch',
     texte: 'Plusieurs adresses arrivent derrière un seul port. Testé sur des données simulées pour l’instant.', en: 'Several addresses show up behind a single port. Tested on simulated data for now.', etat: 'Simulé', etatEn: 'Simulated', ton: 'warn' },
+];
+
+/* Ce qui tourne sur chaque machine. Un logo quand l'outil en a un, une icône sinon. */
+const surLePi = [
+  { nom: 'Kismet', logo: 'kismet.svg', texte: 'Écoute le Wi-Fi et donne ses relevés à AURA, en lecture seule.', en: 'Listens to Wi-Fi and gives its readings to AURA, read-only.' },
+  { nom: 'Relance automatique', nomEn: 'Automatic restart', icone: RefreshCw, texte: 'L’antenne est débranchée puis rebranchée ? Kismet repart seul.', en: 'Antenna unplugged and plugged back in? Kismet restarts on its own.' },
+  { nom: 'Tailscale', icone: LockKeyhole, texte: 'Relie la sonde au serveur par un réseau privé chiffré.', en: 'Links the probe to the server over an encrypted private network.' },
+  { nom: 'SSH', icone: TerminalSquare, texte: 'Nous sert à la dépanner à distance.', en: 'Lets us repair it remotely.' },
+];
+const surLaVm = [
+  { nom: 'NetAlertX', logo: 'netalertx.svg', texte: 'Surveille le réseau filaire, dans un conteneur Docker.', en: 'Watches the wired network, in a Docker container.' },
+  { nom: 'AURA Core', icone: Scale, texte: 'Compare avec la liste des appareils connus, applique les règles, envoie les alertes.', en: 'Compares with the list of known devices, applies the rules, sends the alerts.' },
+  { nom: 'Tableau de bord', nomEn: 'Dashboard', icone: LayoutDashboard, texte: 'Les écrans de l’administrateur.', en: 'The administrator’s screens.' },
+  { nom: 'SQLite', icone: Database, texte: 'La base : historique, comptes et alertes.', en: 'The database: history, accounts and alerts.' },
+];
+const machines = [
+  { cle: 'pi', couleur: 'sarcelle', icone: RadioTower, nom: 'Raspberry Pi 3B+', sous: 'Dans les locaux, avec sa carte microSD de 32 Go', sousEn: 'On site, with its 32 GB microSD card', services: surLePi },
+  { cle: 'vm', couleur: 'lavande', icone: Database, nom: 'Serveur Debian 12', nomEn: 'Debian 12 server', sous: 'Machine virtuelle à l’IUT, 4 Go de mémoire', sousEn: 'Virtual machine at the IUT, 4 GB of memory', services: surLaVm },
 ];
 ---
 <Page
@@ -28,8 +46,12 @@ const situations = [
     <p class="chapo" data-en="A device connects, a Wi-Fi network appears. Follow the information up to the administrator’s screen.">Un appareil se branche, un Wi-Fi apparaît. Suivez l’information jusqu’à l’écran de l’administrateur.</p>
   </section>
 
-  <section class="cadre" id="fonctionnement" aria-label="Fonctionnement" data-en-aria-label="How it works">
-    <Parcours client:load />
+  <section class="cadre" id="fonctionnement" aria-labelledby="titre-frise">
+    <div class="tete-section">
+      <h2 id="titre-frise" data-en="The same alert, minute by minute">La même alerte, minute par minute</h2>
+      <p class="chapo" data-en="A fictional example: one morning, in a small company.">Un exemple fictif : un matin, dans une petite entreprise.</p>
+    </div>
+    <Frise client:load />
   </section>
 
   <section class="bande" aria-labelledby="titre-situations">
@@ -50,6 +72,42 @@ const situations = [
       <p class="suite">
         <a class="btn" href="comparatif.html"><span data-en="Compare with other tools">Comparer aux autres outils</span><ArrowRight size={18} aria-hidden="true" /></a>
       </p>
+    </div>
+  </section>
+  <section class="bande bande--fond" id="services" aria-labelledby="titre-services">
+    <div class="cadre">
+      <div class="tete-section">
+        <h2 id="titre-services" data-en="Who runs what">Qui fait tourner quoi</h2>
+        <p class="chapo" data-en="The Raspberry Pi has 1&nbsp;GB of memory: we keep it for listening. Everything that computes or stores is on the server.">Le Raspberry Pi a 1&nbsp;Go de mémoire : nous le gardons pour l’écoute. Tout ce qui calcule ou stocke est sur le serveur.</p>
+      </div>
+      <div class="machines">
+        {machines.map((m) => (
+          <div class={`machine teinte-${m.couleur}`}>
+            <div class="machine__tete">
+              <m.icone size={26} aria-hidden="true" />
+              <div><h3 data-en={m.nomEn ?? m.nom}>{m.nom}</h3><p data-en={m.sousEn}>{m.sous}</p></div>
+            </div>
+            <ul role="list">
+              {m.services.map((s) => (
+                <li>
+                  {s.logo ? <span class="machine__logo"><img src={`/assets/img/tech/${s.logo}`} alt="" width="26" height="26" loading="lazy" /></span> : <span class="machine__icone">{s.icone && <s.icone size={22} aria-hidden="true" />}</span>}
+                  <div><strong data-en={s.nomEn ?? s.nom}>{s.nom}</strong><p data-en={s.en}>{s.texte}</p></div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+
+      <div class="carte-sd" id="carte-sd">
+        <div class="plaque"><img src="/assets/img/photos/microsd-g.webp" srcset="/assets/img/photos/microsd-p.webp 640w, /assets/img/photos/microsd-g.webp 1100w" sizes="(max-width: 860px) 92vw, 520px" alt="Une carte microSD de 32 Go devant un Raspberry Pi" data-en-alt="A 32 GB microSD card in front of a Raspberry Pi" width="1100" height="824" loading="lazy" decoding="async" /></div>
+        <div>
+          <h3 data-en="Why a 32&nbsp;GB card">Pourquoi une carte de 32&nbsp;Go</h3>
+          <div class="jauge" role="img" aria-label="8 Go conseillés au minimum, 32 Go sur notre carte" data-en-aria-label="8 GB recommended as a minimum, 32 GB on our card"><span data-en="8&nbsp;GB">8&nbsp;Go</span><span data-en="32&nbsp;GB">32&nbsp;Go</span></div>
+          <p data-en={`Raspberry Pi recommends <a class="lien" href="https://www.raspberrypi.com/documentation/computers/getting-started.html#recommended-capacity" rel="noopener noreferrer">at least 8 GB</a> for the Lite version of its system, the one without a desktop. We took four times that: enough for Kismet, its logs and updates.`} set:html={`Raspberry Pi conseille <a class="lien" href="https://www.raspberrypi.com/documentation/computers/getting-started.html#recommended-capacity" rel="noopener noreferrer">au moins 8 Go</a> pour la version Lite de son système, celle sans bureau. Nous avons pris quatre fois plus, pour Kismet, ses journaux et les mises à jour.`} />
+          <p data-en="A bigger card would not help, because the history is on the server. A memory card also wears out as you write to it, so we store as little as possible on it. If it fails, we prepare another one and the probe starts again.">Une carte plus grande ne servirait à rien : l’historique est sur le serveur. Une carte mémoire s’use aussi à force d’écrire dessus, donc nous y stockons le moins possible. Si elle lâche, nous en préparons une autre et la sonde repart.</p>
+        </div>
+      </div>
     </div>
   </section>
 </Page>

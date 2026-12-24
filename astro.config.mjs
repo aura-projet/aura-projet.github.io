@@ -15,7 +15,7 @@ export default defineConfig({
         "default-src 'self'",
         "img-src 'self' data: blob:",
         "font-src 'self'",
-        "connect-src 'self' https://formspree.io",
+        "connect-src 'self' https://formsubmit.co",
         "form-action 'self'",
         "base-uri 'self'",
         "object-src 'none'",

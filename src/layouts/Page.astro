@@ -17,7 +17,7 @@ interface Props {
 const { titre, titreEn, description, descriptionEn, rubrique, chemin, sansIndex = false } = Astro.props;
 const canonique = new URL(chemin, Astro.site);
 const barre = rubriques.filter((r) => ['accueil', 'projet', 'comparatif', 'idees'].includes(r.cle));
-const plus = rubriques.filter((r) => ['faq', 'equipe'].includes(r.cle));
+const plus = rubriques.filter((r) => ['securite', 'faq', 'equipe'].includes(r.cle));
 const couleur = rubriques.find((r) => r.cle === rubrique)?.couleur ?? 'lavande';
 const courts: Record<string, [string, string]> = { projet: ['Projet', 'Project'], idees: ['Idées', 'Ideas'], comparatif: ['Comparatif', 'Compare'] };
 ---

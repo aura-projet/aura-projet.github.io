@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type SubmitEvent } from 'react';
-import { Bug, Check, Copy, Lightbulb, MessageCircleQuestion, Send, TriangleAlert } from 'lucide-react';
+import { Bug, Check, CircleCheckBig, Copy, Lightbulb, MessageCircleQuestion, Send, TriangleAlert } from 'lucide-react';
 import { localiser, useLangue } from '../lib/langue';
 import { DEMANDE, DEMANDE_TYPES } from '../lib/textes';
 import './Demande.css';
@@ -15,6 +15,13 @@ const types = [
 type Cle = (typeof types)[number]['cle'];
 
 const MAIL = /^[^\s@<>?&#]+@[^\s@<>?&#]+\.[^\s@<>?&#]+$/;
+/* Seul le service prévu dans la CSP est accepté (astro.config.mjs). */
+const ENVOI = /^https:\/\/formsubmit\.co\/ajax\/[a-zA-Z0-9@._-]+$/;
+/* Lu par le dashboard, qui range la demande avec la mention « Site vitrine ». */
+const bloc = (d: object) => {
+  const octets = new TextEncoder().encode(JSON.stringify(d));
+  return `AURA1:${btoa(String.fromCharCode(...octets)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '')}:FIN`;
+};
 const nouveauCalcul = () => ({ a: 1 + Math.floor(Math.random() * 9), b: 1 + Math.floor(Math.random() * 9) });
 type Erreurs = Partial<Record<'message' | 'email' | 'accord' | 'calcul', string>>;
 
@@ -32,9 +39,12 @@ export default function Demande() {
   const [etat, setEtat] = useState<{ texte: string; ton: 'ok' | 'bad' | 'neutre' } | null>(null);
   const [occupe, setOccupe] = useState(false);
   const [copie, setCopie] = useState(false);
+  const [echec, setEchec] = useState(false);
+  const [envoye, setEnvoye] = useState(false);
   const [support, setSupport] = useState('');
   const [adresseEnvoi, setAdresseEnvoi] = useState('');
   const debut = useRef(0);
+  const confirmation = useRef<HTMLHeadingElement>(null);
   const piege = useRef<HTMLInputElement>(null);
   const formulaire = useRef<HTMLFormElement>(null);
 
@@ -50,8 +60,7 @@ export default function Demande() {
       if (!cfg) return;
       if (typeof cfg.supportEmail === 'string' && MAIL.test(cfg.supportEmail)) setSupport(cfg.supportEmail);
       const e = cfg.suggestions?.endpoint;
-      // Seule une adresse Formspree exacte est acceptée.
-      if (typeof e === 'string' && /^https:\/\/formspree\.io\/f\/[a-zA-Z0-9]+$/.test(e)) setAdresseEnvoi(e);
+      if (typeof e === 'string' && ENVOI.test(e)) setAdresseEnvoi(e);
     };
     lireAncre();
     configurer();
@@ -65,14 +74,15 @@ export default function Demande() {
 
   const choisi = types.find((x) => x.cle === type)!;
   const tType = localiser(DEMANDE_TYPES[type], langue);
-  const direct = adresseEnvoi !== '';
+
+  useEffect(() => { if (envoye) confirmation.current?.focus(); }, [envoye]);
 
   function verifier(): boolean {
     const e: Erreurs = {};
     if (message.trim().length < 10) e.message = t.eCourt;
     if (email.trim() && !MAIL.test(email.trim())) e.email = t.eMail;
-    if (direct && !accord) e.accord = t.eAccord;
-    if (direct && Number(reponse) !== calcul.a + calcul.b) e.calcul = t.eCalcul;
+    if (!accord) e.accord = t.eAccord;
+    if (Number(reponse) !== calcul.a + calcul.b) e.calcul = t.eCalcul;
     setErreurs(e);
     const premier = Object.keys(e)[0];
     if (premier) formulaire.current?.querySelector<HTMLElement>(`[name="${premier}"]`)?.focus();
@@ -81,7 +91,6 @@ export default function Demande() {
   const texte = () => [`${tType.nom} · AURA`, '', message.trim(), ...(email.trim() ? ['', email.trim()] : [])].join('\n');
 
   async function copier() {
-    if (!verifier()) return;
     try {
       await navigator.clipboard.writeText(texte());
       setCopie(true);
@@ -92,32 +101,34 @@ export default function Demande() {
   async function envoyer(ev: SubmitEvent) {
     ev.preventDefault();
     if (occupe || !verifier()) return;
-    if (!direct) {
-      if (!support) { void copier(); return; }
-      location.href = `mailto:${support}?subject=${encodeURIComponent(`AURA : ${tType.nom.toLowerCase()}`)}&body=${encodeURIComponent(message.trim())}`;
-      setEtat({ texte: `${t.ouvert} ${support}.`, ton: 'neutre' });
-      return;
-    }
     if (piege.current?.value || Date.now() - debut.current < 3000) { setEtat({ texte: t.vite, ton: 'bad' }); return; }
+    if (!adresseEnvoi) { setEchec(true); setEtat({ texte: t.refus, ton: 'bad' }); return; }
     const donnees = new FormData();
     donnees.set('type', type);
-    donnees.set('subject', `AURA : ${DEMANDE_TYPES[type].fr.nom}`);
+    donnees.set('_subject', `AURA site vitrine : ${DEMANDE_TYPES[type].fr.nom.toLowerCase()}`);
     donnees.set('message', message.trim());
     if (email.trim()) donnees.set('email', email.trim());
     donnees.set('consent', 'accepted');
+    donnees.set('_template', 'box');
+    donnees.set('_captcha', 'false');
+    donnees.set('dashboard', bloc({ type, message: message.trim(), email: email.trim(), langue }));
     setOccupe(true);
+    setEchec(false);
     setEtat({ texte: t.attente, ton: 'neutre' });
     const arret = new AbortController();
     const minuteur = setTimeout(() => arret.abort(), 20000);
     try {
-      const r = await fetch(adresseEnvoi, { method: 'POST', body: donnees, headers: { Accept: 'application/json' }, signal: arret.signal, credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer' });
-      if (!r.ok) setEtat({ texte: t.refus, ton: 'bad' });
+      const r = await fetch(adresseEnvoi, { method: 'POST', body: donnees, headers: { Accept: 'application/json' }, signal: arret.signal, credentials: 'omit', redirect: 'error', referrerPolicy: 'origin' });
+      // FormSubmit répond 200 même quand il refuse : seul « success » compte.
+      const suite: { success?: unknown } = await r.json().catch(() => ({}));
+      if (!r.ok || String(suite.success) !== 'true') { setEchec(true); setEtat({ texte: t.refus, ton: 'bad' }); }
       else {
         setMessage(''); setEmail(''); setAccord(false); setReponse(''); setCalcul(nouveauCalcul());
         debut.current = Date.now();
-        setEtat({ texte: t.ok, ton: 'ok' });
+        setEtat(null);
+        setEnvoye(true);
       }
-    } catch { setEtat({ texte: t.reseau, ton: 'bad' }); }
+    } catch { setEchec(true); setEtat({ texte: t.reseau, ton: 'bad' }); }
     finally { clearTimeout(minuteur); setOccupe(false); }
   }
 
@@ -125,6 +136,15 @@ export default function Demande() {
     <p className="demande__erreur" id={`${id}-${cle}`}><TriangleAlert size={16} aria-hidden="true" />{erreurs[cle]}</p>
   );
   const lien = (cle: keyof Erreurs) => ({ 'aria-invalid': erreurs[cle] ? true : undefined, 'aria-describedby': erreurs[cle] ? `${id}-${cle}` : undefined });
+
+  if (envoye) return (
+    <div className="demande__fin teinte-vert" data-i18n-managed="">
+      <CircleCheckBig size={44} strokeWidth={1.8} aria-hidden="true" />
+      <h2 ref={confirmation} tabIndex={-1}>{t.ok}</h2>
+      <p>{t.recu}</p>
+      <button className="btn" type="button" onClick={() => setEnvoye(false)}>{t.autre}</button>
+    </div>
+  );
 
   return (
     <form className={`demande teinte-${choisi.couleur}`} ref={formulaire} onSubmit={envoyer} noValidate data-i18n-managed="" aria-busy={occupe}>
@@ -154,27 +174,28 @@ export default function Demande() {
         {erreur('email')}
       </div>
 
-      {direct && (
-        <>
-          <div className="demande__champ">
-            <label htmlFor={`${id}-c`}>{t.calcul.replace('{a}', String(calcul.a)).replace('{b}', String(calcul.b))}</label>
-            <input id={`${id}-c`} className="demande__calcul" name="calcul" inputMode="numeric" autoComplete="off" maxLength={3} value={reponse} onChange={(e) => setReponse(e.target.value)} {...lien('calcul')} />
-            {erreur('calcul')}
-          </div>
-          <div className="demande__champ">
-            <label className="demande__accord"><input name="accord" type="checkbox" checked={accord} onChange={(e) => setAccord(e.target.checked)} {...lien('accord')} /><span>{t.accord}</span></label>
-            {erreur('accord')}
-          </div>
-          <div className="demande__piege" aria-hidden="true"><label>Site<input ref={piege} name="_gotcha" tabIndex={-1} autoComplete="off" /></label></div>
-        </>
-      )}
+      <div className="demande__champ">
+        <label htmlFor={`${id}-c`}>{t.calcul.replace('{a}', String(calcul.a)).replace('{b}', String(calcul.b))}</label>
+        <input id={`${id}-c`} className="demande__calcul" name="calcul" inputMode="numeric" autoComplete="off" maxLength={3} value={reponse} onChange={(e) => setReponse(e.target.value)} {...lien('calcul')} />
+        {erreur('calcul')}
+      </div>
+      <div className="demande__champ">
+        <label className="demande__accord"><input name="accord" type="checkbox" checked={accord} onChange={(e) => setAccord(e.target.checked)} {...lien('accord')} /><span>{t.accord}</span></label>
+        {erreur('accord')}
+      </div>
+      <div className="demande__piege" aria-hidden="true"><label>Site<input ref={piege} name="_gotcha" tabIndex={-1} autoComplete="off" /></label></div>
 
       <div className="demande__actions">
-        <button className="btn btn--fort" type="submit" disabled={occupe}><Send size={18} aria-hidden="true" />{direct ? t.envoyer : t.preparer}</button>
-        {!direct && <button className="btn" type="button" onClick={copier}>{copie ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}{copie ? t.copie : t.copier}</button>}
+        <button className="btn btn--fort" type="submit" disabled={occupe}><Send size={18} aria-hidden="true" />{t.envoyer}</button>
       </div>
-      <p className="demande__aide">{direct ? t.noteEnvoi : t.note} <a className="lien" href="mentions-legales.html#confidentialite">{t.confidentialite}</a></p>
+      <p className="demande__aide">{t.note} <a className="lien" href="mentions-legales.html#confidentialite">{t.confidentialite}</a></p>
       <p className="demande__etat" role="status" data-ton={etat?.ton}>{etat?.texte}</p>
+      {echec && support && (
+        <div className="demande__secours">
+          <p>{t.secours} <strong>{support}</strong>.</p>
+          <button className="btn" type="button" onClick={copier}>{copie ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}{copie ? t.copie : t.copier}</button>
+        </div>
+      )}
     </form>
   );
 }

@@ -1,0 +1,100 @@
+---
+import Page from '../layouts/Page.astro';
+import '../styles/securite.css';
+import { ArrowRight, BookLock, CircleSlash2, ClipboardList, Copy, DoorClosed, FileKey, Gauge, Globe, Hash, HardDriveDownload, KeyRound, LayoutDashboard, ListX, Network, PlugZap, RefreshCw, ShieldCheck, ShieldHalf, Siren, Timer, UserCog, Waypoints } from 'lucide-react';
+
+type Etat = 'fait' | 'cours' | 'prevu';
+const etats: Record<Etat, [string, string, string]> = {
+  fait: ['En place', 'Working', 'ok'],
+  cours: ['En cours', 'In progress', 'warn'],
+  prevu: ['Prévu', 'Planned', 'attente'],
+};
+
+/* Ce qu'il faut franchir pour arriver au tableau de bord, dans l'ordre. */
+const portes = [
+  { icone: Globe, couleur: 'corail', nom: 'Internet', en: 'Internet', texte: 'Aucun écran d’AURA n’est accessible depuis Internet.', texteEn: 'No AURA screen can be reached from the Internet.' },
+  { icone: Waypoints, couleur: 'ciel', nom: 'Réseau privé', en: 'Private network', texte: 'Il faut y être invité. Les échanges sont chiffrés.', texteEn: 'You must be invited. Traffic is encrypted.' },
+  { icone: KeyRound, couleur: 'jaune', nom: 'Compte', en: 'Account', texte: 'Un mot de passe d’au moins 12 caractères. Un code sur téléphone peut s’y ajouter.', texteEn: 'A password of at least 12 characters. A code on your phone can be added.' },
+  { icone: LayoutDashboard, couleur: 'lavande', nom: 'Tableau de bord', en: 'Dashboard', texte: 'Chacun ne voit que ce que son rôle permet.', texteEn: 'Everyone sees only what their role allows.' },
+];
+
+const themes: { cle: string; couleur: string; icone: typeof Globe; nom: string; en: string; mesures: { icone: typeof Globe; nom: string; en: string; texte: string; texteEn: string; etat: Etat }[] }[] = [
+  { cle: 'donnees', couleur: 'sarcelle', icone: BookLock, nom: 'Les données', en: 'The data', mesures: [
+    { icone: CircleSlash2, nom: 'Jamais le contenu', en: 'Never the content', texte: 'La sonde relève un nom de borne, un canal, une adresse et un signal. Elle ne lit ni page web, ni message.', texteEn: 'The probe records an access point name, a channel, an address and a signal. It reads no web page and no message.', etat: 'fait' },
+    { icone: Hash, nom: 'Mots de passe illisibles', en: 'Unreadable passwords', texte: 'Ils sont hachés avec scrypt. Même en ouvrant la base, nous ne pouvons pas les relire.', texteEn: 'They are hashed with scrypt. Even with the database open, we cannot read them.', etat: 'fait' },
+    { icone: FileKey, nom: 'Clés hors du code', en: 'Keys kept out of the code', texte: 'Les clés d’accès restent sur le serveur, dans des fichiers protégés. Elles ne sont jamais publiées avec le code.', texteEn: 'Access keys stay on the server, in protected files. They are never published with the code.', etat: 'fait' },
+    { icone: Timer, nom: 'Effacement automatique', en: 'Automatic deletion', texte: 'Le journal des connexions est effacé après 180 jours.', texteEn: 'The sign-in log is deleted after 180 days.', etat: 'fait' },
+  ] },
+  { cle: 'systemes', couleur: 'lavande', icone: ShieldHalf, nom: 'Les systèmes', en: 'The systems', mesures: [
+    { icone: UserCog, nom: 'Peu de droits', en: 'Few privileges', texte: 'Sur le serveur, AURA tourne avec un compte à part et n’écrit que dans son dossier.', texteEn: 'On the server, AURA runs under its own account and writes only to its folder.', etat: 'fait' },
+    { icone: ShieldCheck, nom: 'Sonde en lecture seule', en: 'Read-only probe', texte: 'AURA peut lire les relevés de Kismet, pas changer ses réglages.', texteEn: 'AURA can read Kismet’s readings, not change its settings.', etat: 'fait' },
+    { icone: ClipboardList, nom: 'Journal des actions', en: 'Action log', texte: 'Un compte créé, une alerte supprimée, un réglage changé : AURA note qui et quand.', texteEn: 'An account created, an alert deleted, a setting changed: AURA records who and when.', etat: 'fait' },
+  ] },
+  { cle: 'reseau', couleur: 'ciel', icone: Network, nom: 'Le réseau et le pare-feu', en: 'The network and the firewall', mesures: [
+    { icone: DoorClosed, nom: 'Une seule entrée', en: 'A single way in', texte: 'Le tableau de bord n’écoute que le serveur lui-même. Le réseau privé est le seul moyen de l’atteindre.', texteEn: 'The dashboard only listens to the server itself. The private network is the only way to reach it.', etat: 'fait' },
+    { icone: Waypoints, nom: 'Invités limités', en: 'Limited guests', texte: 'Une personne invitée ouvre le tableau de bord, et rien d’autre sur le serveur.', texteEn: 'A guest can open the dashboard, and nothing else on the server.', etat: 'fait' },
+    { icone: ListX, nom: 'Essais répétés bloqués', en: 'Repeated attempts blocked', texte: 'Après plusieurs échecs de connexion au serveur, fail2ban bloque l’adresse pendant un moment.', texteEn: 'After several failed sign-ins to the server, fail2ban blocks the address for a while.', etat: 'fait' },
+    { icone: Siren, nom: 'Pare-feu du serveur', en: 'Server firewall', texte: 'Tout refuser en entrée, sauf l’administration et le tableau de bord. Les règles sont écrites, il nous reste à les contrôler sur le serveur.', texteEn: 'Refuse all incoming traffic except administration and the dashboard. The rules are written, we still have to check them on the server.', etat: 'cours' },
+  ] },
+  { cle: 'disponibilite', couleur: 'vert', icone: PlugZap, nom: 'La disponibilité', en: 'Availability', mesures: [
+    { icone: RefreshCw, nom: 'Redémarrage automatique', en: 'Automatic restart', texte: 'Si le programme plante, le serveur le relance. Kismet repart aussi quand l’antenne revient.', texteEn: 'If the program crashes, the server restarts it. Kismet also restarts when the antenna comes back.', etat: 'fait' },
+    { icone: Gauge, nom: 'AURA se surveille', en: 'AURA watches itself', texte: 'Température, mémoire ou disque trop haut : une alerte part. Une source muette est signalée sur l’écran.', texteEn: 'Temperature, memory or disk too high: an alert is sent. A silent source is flagged on screen.', etat: 'fait' },
+    { icone: Copy, nom: 'Copie avant mise à jour', en: 'Copy before updates', texte: 'Quand une mise à jour change la base, AURA en fait d’abord une copie datée. Nous pouvons revenir en arrière.', texteEn: 'When an update changes the database, AURA first makes a dated copy. We can go back.', etat: 'fait' },
+    { icone: HardDriveDownload, nom: 'Sauvegarde ailleurs', en: 'Backup elsewhere', texte: 'Une copie régulière sur une autre machine, au cas où le serveur serait perdu.', texteEn: 'A regular copy on another machine, in case the server is lost.', etat: 'prevu' },
+  ] },
+];
+
+const pannes = [
+  { nom: 'La sonde s’arrête', en: 'The probe stops', texte: 'Plus d’écoute Wi-Fi. Le réseau filaire reste surveillé.', texteEn: 'No more Wi-Fi listening. The wired network is still watched.' },
+  { nom: 'La carte microSD lâche', en: 'The microSD card fails', texte: 'Nous en préparons une autre. L’historique est sur le serveur, il ne bouge pas.', texteEn: 'We prepare another one. The history is on the server and stays there.' },
+  { nom: 'Le serveur s’arrête', en: 'The server stops', texte: 'Plus d’alertes. C’est notre limite : aucune autre machine ne prend le relais.', texteEn: 'No more alerts. This is our limit: no other machine takes over.' },
+];
+---
+<Page
+  rubrique="securite"
+  chemin="/securite.html"
+  titre="Sécurité · AURA"
+  titreEn="Security · AURA"
+  description="Comment nous protégeons les données, les systèmes, le réseau et la disponibilité d’AURA, et ce qu’il nous reste à faire."
+  descriptionEn="How we protect AURA’s data, systems, network and availability, and what is left to do."
+>
+  <section class="cadre secu-tete" aria-labelledby="titre">
+    <h1 id="titre" data-en="How we secure AURA">Comment nous sécurisons AURA</h1>
+    <p class="chapo" data-en="AURA knows every device on a network. Here is who can get in, what we keep and what is left to do.">AURA connaît tous les appareils d’un réseau. Voici qui peut y entrer, ce que nous gardons et ce qu’il nous reste à faire.</p>
+    <ol class="portes" role="list" aria-label="Le chemin jusqu’au tableau de bord" data-en-aria-label="The way to the dashboard">
+      {portes.map((p) => (
+        <li class={`teinte-${p.couleur}`}>
+          <span class="portes__icone"><p.icone size={30} strokeWidth={1.8} aria-hidden="true" /></span>
+          <div><h2 data-en={p.en}>{p.nom}</h2><p data-en={p.texteEn}>{p.texte}</p></div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  {themes.map((t, i) => (
+    <section class:list={['bande', 'secu', `teinte-${t.couleur}`, i % 2 === 0 && 'bande--fond']} id={t.cle} aria-labelledby={`titre-${t.cle}`}>
+      <div class="cadre secu__rang">
+        <div class="secu__titre"><t.icone size={40} strokeWidth={1.7} aria-hidden="true" /><h2 id={`titre-${t.cle}`} data-en={t.en}>{t.nom}</h2></div>
+        <ul role="list">
+          {t.mesures.map((m) => { const [fr, en, ton] = etats[m.etat]; return (
+            <li>
+              <m.icone size={24} aria-hidden="true" />
+              <div><h3 data-en={m.en}>{m.nom}</h3><p data-en={m.texteEn}>{m.texte}</p></div>
+              <span class={`etat etat--${ton}`} data-en={en}>{fr}</span>
+            </li>
+          ); })}
+        </ul>
+      </div>
+    </section>
+  ))}
+
+  <section class="bande bande--fond" id="pannes" aria-labelledby="titre-pannes">
+    <div class="cadre">
+      <div class="tete-section"><h2 id="titre-pannes" data-en="If something breaks">Si quelque chose tombe en panne</h2></div>
+      <dl class="pannes">
+        {pannes.map((p) => <div><dt data-en={p.en}>{p.nom}</dt><dd data-en={p.texteEn}>{p.texte}</dd></div>)}
+      </dl>
+      <p class="secu__signaler"><span data-en="Found a flaw? Write to us before talking about it publicly.">Vous avez trouvé une faille ? Écrivez-nous avant d’en parler publiquement.</span> <a class="btn" href="suggestions.html#probleme"><span data-en="Report a problem">Signaler un problème</span><ArrowRight size={18} aria-hidden="true" /></a></p>
+    </div>
+  </section>
+</Page>

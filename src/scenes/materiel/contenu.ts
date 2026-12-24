@@ -18,7 +18,7 @@ export const PIECES: FichePiece[] = [
     },
     faits: [
       { fr: '4 cœurs à 1,4 GHz, 1 Go de mémoire', en: '4 cores at 1.4 GHz, 1 GB of memory' },
-      { fr: 'Carte microSD avec Raspberry Pi OS Lite', en: 'microSD card with Raspberry Pi OS Lite' },
+      { fr: 'Carte microSD de 32 Go : Raspberry Pi OS Lite et Kismet', en: '32 GB microSD card: Raspberry Pi OS Lite and Kismet' },
       { fr: 'Boîtier imprimé en 3D, prévu', en: '3D-printed case, planned' },
     ],
   },
@@ -56,7 +56,7 @@ export const PIECES: FichePiece[] = [
     faits: [
       { fr: '2 vCPU, 4 Go de mémoire', en: '2 vCPU, 4 GB of memory' },
       { fr: 'Gérée avec Xen Orchestra', en: 'Managed with Xen Orchestra' },
-      { fr: 'NetAlertX et AURA Core dans Docker', en: 'NetAlertX and AURA Core in Docker' },
+      { fr: 'NetAlertX, AURA Core et l’historique', en: 'NetAlertX, AURA Core and the history' },
     ],
   },
 ];
@@ -102,7 +102,7 @@ export const ETIQUETTES: Etiquette[] = [
   { ancre: 'couvercle', etapes: [1], cote: 1, nom: { fr: 'Boîtier', en: 'Case' }, texte: { fr: 'Imprimé en 3D, prévu', en: '3D-printed, planned' } },
   { ancre: 'soc', etapes: [1], cote: -1, nom: { fr: 'Processeur', en: 'Processor' }, texte: { fr: 'Fait tourner Kismet', en: 'Runs Kismet' } },
   { ancre: 'prises', etapes: [1], cote: 1, nom: { fr: 'USB et Ethernet', en: 'USB and Ethernet' }, texte: { fr: 'Antenne et réseau', en: 'Antenna and network' } },
-  { ancre: 'sd', etapes: [1], cote: -1, nom: { fr: 'Carte microSD', en: 'microSD card' }, texte: { fr: 'Contient le système', en: 'Holds the system' } },
+  { ancre: 'sd', etapes: [1], cote: -1, nom: { fr: 'microSD 32 Go', en: '32 GB microSD' }, texte: { fr: 'Système et Kismet', en: 'System and Kismet' } },
 
   { ancre: 'antenne', etapes: [2], cote: 1, haut: true, nom: { fr: 'Antenne', en: 'Antenna' }, texte: { fr: 'Reçoit le 2,4 GHz', en: 'Receives 2.4 GHz' } },
   { ancre: 'capot', etapes: [2], cote: -1, haut: true, nom: { fr: 'Coque', en: 'Shell' }, texte: { fr: 'Protège le circuit', en: 'Protects the circuit' } },

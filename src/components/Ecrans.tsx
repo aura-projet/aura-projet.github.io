@@ -1,32 +1,39 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { Bell, LayoutDashboard, RadioTower, Server } from 'lucide-react';
+import { Bell, LayoutDashboard, Maximize2, MonitorSmartphone, MoveHorizontal, RadioTower, Server } from 'lucide-react';
 import { localiser, useLangue } from '../lib/langue';
 import { ECRANS, ECRANS_COMMUN } from '../lib/textes';
 import './Ecrans.css';
 
+/* `depart` : part de l'image passée au premier affichage sur téléphone, pour commencer après le menu du dashboard. */
 const ecrans = [
-  { cle: 'supervision', icone: LayoutDashboard, couleur: 'lavande' },
-  { cle: 'alertes', icone: Bell, couleur: 'rose' },
-  { cle: 'spectre', icone: RadioTower, couleur: 'sarcelle' },
-  { cle: 'systeme', icone: Server, couleur: 'ciel' },
+  { cle: 'supervision', icone: LayoutDashboard, couleur: 'lavande', depart: 0.176 },
+  { cle: 'appareils', icone: MonitorSmartphone, couleur: 'jaune', depart: 0.17 },
+  { cle: 'alertes', icone: Bell, couleur: 'rose', depart: 0.53 },
+  { cle: 'spectre', icone: RadioTower, couleur: 'sarcelle', depart: 0.17 },
+  { cle: 'systeme', icone: Server, couleur: 'ciel', depart: 0.18 },
 ] as const;
+const image = (cle: string) => `/assets/img/console/${cle}.webp`;
 
 export default function Ecrans() {
   const langue = useLangue();
   const [actif, setActif] = useState(0);
+  const [glisse, setGlisse] = useState(false);
   const onglets = useRef<(HTMLButtonElement | null)[]>([]);
+  const cadre = useRef<HTMLDivElement>(null);
   const ecran = ecrans[actif]!;
   const t = localiser(ECRANS[ecran.cle], langue);
   const c = localiser(ECRANS_COMMUN, langue);
 
   // Les autres écrans se chargent une fois le premier affiché : changer d'onglet ne laisse pas de cadre vide.
   useEffect(() => {
-    const minuteur = setTimeout(() => {
-      const telephone = matchMedia('(max-width: 640px)').matches;
-      for (const { cle } of ecrans.slice(1)) new Image().src = `/assets/img/console/${cle}-${telephone ? 'mobile' : 'bureau'}.webp`;
-    }, 1200);
+    const minuteur = setTimeout(() => { for (const { cle } of ecrans.slice(1)) new Image().src = image(cle); }, 1200);
     return () => clearTimeout(minuteur);
   }, []);
+
+  useEffect(() => {
+    const n = cadre.current;
+    if (n) n.scrollLeft = n.scrollWidth * ecran.depart;
+  }, [ecran]);
 
   function clavier(e: KeyboardEvent) {
     const pas = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
@@ -50,14 +57,13 @@ export default function Ecrans() {
       </div>
       <div id="ecran-panneau" role="tabpanel" aria-labelledby={`onglet-${ecran.cle}`} className={`ecrans__panneau teinte-${ecran.couleur}`}>
         <p className="ecrans__texte">{t.texte}</p>
-        <div className="ecrans__scene" key={ecran.cle}>
-          <picture className="ecrans__bureau">
-            <img src={`/assets/img/console/${ecran.cle}-bureau.webp`} width="1366" height="800" loading="lazy" decoding="async"
-              alt={`${t.nom}, ${c.bureau}`} />
-          </picture>
-          <img className="ecrans__mobile" src={`/assets/img/console/${ecran.cle}-mobile.webp`} width="390" height="780" loading="lazy" decoding="async"
-            alt={`${t.nom}, ${c.mobile}`} />
+        <div className="ecrans__cadre" ref={cadre} data-defile="" tabIndex={0} role="group" aria-label={t.nom} onPointerDown={() => setGlisse(true)}>
+          <img key={ecran.cle} src={image(ecran.cle)} width="1366" height="1160" loading="lazy" decoding="async" alt={`${t.nom}, ${c.vue}`} />
         </div>
+        <p className="ecrans__pied">
+          <span data-fait={glisse || undefined}><MoveHorizontal size={18} aria-hidden="true" />{c.glisser}</span>
+          <a className="lien" href={image(ecran.cle)} target="_blank" rel="noopener"><Maximize2 size={17} aria-hidden="true" />{c.grand}</a>
+        </p>
       </div>
     </div>
   );

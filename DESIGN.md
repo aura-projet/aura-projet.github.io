@@ -18,7 +18,7 @@ Toutes les valeurs sont dans `src/styles/base.css`, en variables. Aucune couleur
 Le violet est la seule couleur d'action, sur toutes les pages. Le cyan reste dans le logo.
 
 Chaque rubrique a sa couleur d'icône, reprise du dashboard : Accueil lavande (`--c-lavande`), Le projet sarcelle
-(`--c-sarcelle`), Comparatif bleu ciel (`--c-ciel`), FAQ jaune (`--c-jaune`), Équipe vert (`--c-vert`), Idées et support
+(`--c-sarcelle`), Comparatif bleu ciel (`--c-ciel`), Sécurité rose (`--c-rose`), FAQ jaune (`--c-jaune`), Équipe vert (`--c-vert`), Idées et support
 corail (`--c-corail`). États : `--ok`, `--warn`, `--bad`, toujours avec un mot ou une icône.
 
 ## Police
@@ -44,11 +44,22 @@ lisaient mal sur téléphone. Pas de police à chasse fixe hors commande réelle
 
 Sous 860 px, l'en-tête reste en haut (thème et langue) et la navigation est une barre flottante opaque en bas : quatre
 entrées et « Plus ». La page s'efface dans un dégradé avant la barre, pour qu'aucun texte ne se lise à travers. « Plus »
-agrandit la barre en trois tuiles et passe le reste en gris et flou, comme sur le dashboard. Chaque entrée prend la place
+agrandit la barre en quatre tuiles et passe le reste en gris et flou, comme sur le dashboard. Chaque entrée prend la place
 de son nom : vérifier les cinq langues à 320 px avant d'en changer une. Cibles de 44 px, aucun défilement horizontal,
 contenu utile avant l'image. `--barre-bas` et `--tete` réservent la place.
 
 Un tableau reste un tableau sur téléphone : colonnes courtes, un signe par case, une légende dessous.
+
+Les écrans du dashboard sont des captures d'ordinateur (`img/console/`), avec un petit réseau fictif de marques connues.
+Sur téléphone, la capture garde une taille lisible et se déplace au doigt dans son cadre ; « Ouvrir en grand » montre
+l'image entière. Les étiquettes ont une largeur `max-content` et leurs icônes ne rétrécissent pas : sans cela, le texte
+sort du cadre sur Safari.
+
+## Mouvement
+
+La frise « La même alerte, minute par minute » (`Frise.tsx`) avance avec le défilement, dans les deux sens, sans bouton.
+Chaque étape montre une petite scène à côté de son explication. Si les animations sont réduites ou sans JavaScript, tout
+est affiché d'emblée. Même règle pour les quatre portes de la page Sécurité.
 
 ## 3D
 

@@ -48,7 +48,7 @@ const briques = [
         <h2 id="titre-console" data-en="The AURA dashboard">Le tableau de bord AURA</h2>
         <p class="chapo" data-en="Four screens from the real interface, in demonstration mode with simulated data.">Quatre écrans de la vraie interface, en mode démonstration avec des données simulées.</p>
       </div>
-      <Ecrans client:visible />
+      <Ecrans client:visible={{ rootMargin: '400px' }} />
     </div>
   </section>
 
@@ -56,9 +56,9 @@ const briques = [
     <div class="cadre">
       <div class="tete-section">
         <h2 id="titre-materiel" data-en="What AURA is made of">De quoi AURA est fait</h2>
-        <p class="chapo" data-en="A Raspberry Pi, a Wi-Fi antenna, a power supply and a virtual machine. Take them apart to see what each one does.">Un Raspberry Pi, une antenne Wi-Fi, une alimentation et une machine virtuelle. Démontez l’ensemble pour voir le rôle de chacun.</p>
+        <p class="chapo" data-en="A Raspberry Pi, a Wi-Fi antenna, a power supply and a virtual machine. Scroll down to open them, scroll back up to close them.">Un Raspberry Pi, une antenne Wi-Fi, une alimentation et une machine virtuelle. Descendez pour les ouvrir, remontez pour les refermer.</p>
       </div>
-      <VueEclatee client:visible />
+      <VueEclatee client:visible={{ rootMargin: '600px' }} />
     </div>
   </section>
 
@@ -85,7 +85,7 @@ const briques = [
       <a class="invitation__carte" href="suggestions.html">
         <span class="invitation__texte">
           <span class="invitation__titre" role="heading" aria-level="2" id="titre-invitation" data-en="Something missing?">Il manque quelque chose ?</span>
-          <span data-en="An idea, a question, a problem on the site: write to the team.">Une idée, une question, un problème sur le site : écrivez à l’équipe.</span>
+          <span data-en="An idea, a question, a problem on the site: write to the team.">Une idée, une question, un problème sur le site : écrivez à l’équipe.</span>
           <span class="btn btn--fort"><span data-en="Write to us">Nous écrire</span><ArrowRight size={18} aria-hidden="true" /></span>
         </span>
         <span class="plaque"><img src="/assets/img/photos/idees-g.webp" srcset="/assets/img/photos/idees-p.webp 640w, /assets/img/photos/idees-g.webp 1100w" sizes="(max-width: 860px) 92vw, 460px" alt="" width="1100" height="824" loading="lazy" decoding="async" /></span>

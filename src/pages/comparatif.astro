@@ -1,21 +1,33 @@
 ---
 import Page from '../layouts/Page.astro';
 import '../styles/comparatif.css';
-import { ArrowUpRight, Check, CircleDashed, EthernetPort, Minus, Server, X } from 'lucide-react';
+import { ArrowUpRight, Check, CircleDashed, Minus, X } from 'lucide-react';
 
 const icones = { oui: Check, non: X, partiel: Minus, cours: CircleDashed } as const;
 type Etat = keyof typeof icones;
 type Case = [Etat, string, string];
-const outils: [string, string][] = [['AURA', 'AURA'], ['NetAlertX seul', 'NetAlertX alone'], ['Scan Wi-Fi ponctuel', 'One-off Wi-Fi scan'], ['NAC commercial', 'Commercial NAC']];
+/* `court` : le nom tenu dans une colonne étroite. `texte` : ce que fait l'outil, en une phrase. */
+const outils = [
+  { nom: 'AURA', en: 'AURA', court: 'AURA', courtEn: 'AURA',
+    texte: 'Notre projet : le réseau filaire et le Wi-Fi 2,4 GHz ensemble, avec des alertes expliquées.', texteEn: 'Our project: the wired network and 2.4 GHz Wi-Fi together, with explained alerts.' },
+  { nom: 'NetAlertX seul', en: 'NetAlertX alone', court: 'NetAlertX', courtEn: 'NetAlertX',
+    texte: 'Un logiciel libre qui liste les appareils du réseau filaire. AURA s’appuie dessus.', texteEn: 'Open source software that lists the devices on the wired network. AURA builds on it.' },
+  { nom: 'Scan Wi-Fi', en: 'Wi-Fi scan', court: 'Scan Wi-Fi', courtEn: 'Wi-Fi scan',
+    texte: 'Une application qui montre les réseaux Wi-Fi autour de vous, au moment où vous la lancez.', texteEn: 'An app that shows the Wi-Fi networks around you, at the moment you run it.' },
+  { nom: 'NAC commercial', en: 'Commercial NAC', court: 'NAC', courtEn: 'NAC',
+    texte: 'Un contrôle d’accès vendu aux entreprises : il autorise ou bloque chaque appareil.', texteEn: 'Access control sold to companies: it allows or blocks each device.' },
+];
 const lignes: { fr: string; en: string; cases: Case[] }[] = [
-  { fr: 'Réseau filaire', en: 'Wired network', cases: [['oui', 'Oui', 'Yes'], ['oui', 'Oui', 'Yes'], ['non', 'Non', 'No'], ['oui', 'Oui', 'Yes']] },
-  { fr: 'Écoute Wi-Fi', en: 'Wi-Fi listening', cases: [['oui', 'Oui', 'Yes'], ['non', 'Non', 'No'], ['partiel', 'Ponctuel', 'One-off'], ['partiel', 'Parfois', 'Sometimes']] },
-  { fr: 'Lien entre Wi-Fi et réseau', en: 'Linking Wi-Fi and network', cases: [['cours', 'En cours', 'In progress'], ['non', 'Non', 'No'], ['non', 'Non', 'No'], ['oui', 'Oui', 'Yes']] },
-  { fr: 'Port du switch retrouvé', en: 'Switch port located', cases: [['cours', 'Objectif', 'Goal'], ['non', 'Non', 'No'], ['non', 'Non', 'No'], ['oui', 'Oui', 'Yes']] },
+  { fr: 'Voit le réseau filaire', en: 'Sees the wired network', cases: [['oui', 'Oui', 'Yes'], ['oui', 'Oui', 'Yes'], ['non', 'Non', 'No'], ['oui', 'Oui', 'Yes']] },
+  { fr: 'Écoute le Wi-Fi', en: 'Listens to Wi-Fi', cases: [['oui', 'Oui', 'Yes'], ['non', 'Non', 'No'], ['partiel', 'Ponctuel', 'One-off'], ['partiel', 'Parfois', 'Sometimes']] },
+  { fr: 'Relie le Wi-Fi et le réseau', en: 'Links Wi-Fi and the network', cases: [['cours', 'En cours', 'In progress'], ['non', 'Non', 'No'], ['non', 'Non', 'No'], ['oui', 'Oui', 'Yes']] },
+  { fr: 'Retrouve le port du switch', en: 'Finds the switch port', cases: [['cours', 'Prévu', 'Planned'], ['non', 'Non', 'No'], ['non', 'Non', 'No'], ['oui', 'Oui', 'Yes']] },
   { fr: 'Rien à installer sur les postes', en: 'Nothing to install on computers', cases: [['oui', 'Oui', 'Yes'], ['oui', 'Oui', 'Yes'], ['oui', 'Oui', 'Yes'], ['partiel', 'Souvent non', 'Often no']] },
   { fr: 'Logiciel libre', en: 'Open source', cases: [['oui', 'Oui', 'Yes'], ['oui', 'Oui', 'Yes'], ['partiel', 'Variable', 'Varies'], ['non', 'Non', 'No']] },
-  { fr: 'Coût', en: 'Cost', cases: [['oui', 'Matériel seul', 'Hardware only'], ['oui', 'Faible', 'Low'], ['oui', 'Faible', 'Low'], ['non', 'Élevé', 'High']] },
 ];
+/* Le coût se lit en mots : une coche n'aurait pas de sens ici. */
+const couts: [string, string, string][] = [['€', 'Matériel seul', 'Hardware only'], ['€', 'Faible', 'Low'], ['€', 'Faible', 'Low'], ['€€€', 'Élevé', 'High']];
+const legende: [Etat, string, string][] = [['oui', 'Oui', 'Yes'], ['partiel', 'En partie', 'Partly'], ['cours', 'En cours ou prévu', 'In progress or planned'], ['non', 'Non', 'No']];
 
 const materiel = [
   { nom: 'Raspberry Pi 3B+', photo: 'raspberry-pi-3bplus.jpg', l: 1000, h: 667, prix: 'environ 48 €', prixEn: 'about €48',
@@ -24,10 +36,10 @@ const materiel = [
   { nom: 'Alfa AWUS036NH', photo: 'alfa-awus036nh.jpg', l: 800, h: 800, prix: 'environ 35 €', prixEn: 'about €35',
     texte: 'Capte le Wi-Fi 2,4 GHz, pas le 5 GHz.', en: 'Picks up 2.4 GHz Wi-Fi, not 5 GHz.',
     liens: [['Avenir-Informatique', 'avenir.png', 'https://www.avenir-informatique.eu/boutique/adaptateurs-usb/14-alfa-network-awus036nh-carte-usb-wifi-b-g-n-2000mw-antenne-5dbi.html'], ['Amazon', 'amazon.svg', 'https://www.amazon.fr/s?k=alfa+awus036nh']] },
-  { nom: 'Switch Cisco Catalyst', icone: EthernetPort, prix: 'prêté par l’IUT', prixEn: 'lent by the IUT',
+  { nom: 'Switch Cisco Catalyst', photo: 'switch-24-ports.webp', l: 900, h: 600, prix: 'prêté par l’IUT', prixEn: 'lent by the IUT',
     texte: 'Servira à retrouver le port d’un appareil.', en: 'Will help locate a device’s port.', liens: [] },
-  { nom: 'Serveur Debian 12', icone: Server, prix: 'hébergé par l’IUT', prixEn: 'hosted by the IUT',
-    texte: 'Une machine virtuelle : 2 vCPU et 4 Go de mémoire.', en: 'A virtual machine: 2 vCPU and 4 GB of memory.', liens: [] },
+  { nom: 'Serveur Debian 12', photo: 'serveur-rack.webp', l: 900, h: 600, prix: 'hébergé par l’IUT', prixEn: 'hosted by the IUT',
+    texte: 'Une machine virtuelle dans un serveur comme celui-ci : 2 vCPU, 4 Go de mémoire.', en: 'A virtual machine inside a server like this one: 2 vCPU, 4 GB of memory.', liens: [] },
 ];
 
 const briques = [
@@ -48,28 +60,41 @@ const briques = [
 >
   <section class="cadre comparatif" aria-labelledby="titre">
     <h1 id="titre" data-en="AURA and the other tools">AURA et les autres outils</h1>
-    <p class="chapo" data-en="What each one can do today. “In progress” and “Goal” mark what we have not finished.">Ce que chacun sait faire aujourd’hui. « En cours » et « Objectif » signalent ce que nous n’avons pas fini.</p>
+    <p class="chapo" data-en="What each one can do today, AURA included, even when it is not finished.">Ce que chacun sait faire aujourd’hui, AURA compris, même quand ce n’est pas fini.</p>
 
     <table class="tableau">
       <caption class="lecteur" data-en="AURA compared with three other solutions">AURA comparé à trois autres solutions</caption>
-      <thead><tr><td></td>{outils.map(([fr, en]) => <th scope="col" data-en={en}>{fr}</th>)}</tr></thead>
+      <thead>
+        <tr>
+          <td></td>
+          {outils.map((o) => (
+            <th scope="col"><span class="tableau__long" data-en={o.en}>{o.nom}</span><span class="tableau__court" aria-hidden="true" data-en={o.courtEn}>{o.court}</span></th>
+          ))}
+        </tr>
+      </thead>
       <tbody>
         {lignes.map((l) => (
           <tr>
             <th scope="row" data-en={l.en}>{l.fr}</th>
-            {l.cases.map(([etat, fr, en], i) => {
+            {l.cases.map(([etat, fr, en]) => {
               const Icone = icones[etat];
-              return (
-                <td class={`case case--${etat}`}>
-                  <span class="case__outil" aria-hidden="true" data-en={outils[i]![1]}>{outils[i]![0]}</span>
-                  <span class="case__valeur"><Icone size={18} strokeWidth={2.4} aria-hidden="true" /><span data-en={en}>{fr}</span></span>
-                </td>
-              );
+              return <td class={`case case--${etat}`}><span class="case__valeur"><Icone size={20} strokeWidth={2.6} aria-hidden="true" /><span class="case__mot" data-en={en}>{fr}</span></span></td>;
             })}
           </tr>
         ))}
+        <tr>
+          <th scope="row" data-en="Cost">Coût</th>
+          {couts.map(([signe, fr, en]) => <td class="case"><span class="case__valeur"><span class="case__cout" aria-hidden="true">{signe}</span><span class="case__mot" data-en={en}>{fr}</span></span></td>)}
+        </tr>
       </tbody>
     </table>
+    <ul class="legende" role="list" aria-hidden="true">
+      {legende.map(([etat, fr, en]) => { const Icone = icones[etat]; return <li class={`case--${etat}`}><Icone size={18} strokeWidth={2.6} /><span data-en={en}>{fr}</span></li>; })}
+    </ul>
+
+    <dl class="outils">
+      {outils.map((o) => <div><dt data-en={o.en}>{o.nom}</dt><dd data-en={o.texteEn}>{o.texte}</dd></div>)}
+    </dl>
   </section>
 
   <section class="bande bande--fond comparatif__suite" id="materiel" aria-labelledby="titre-materiel">
@@ -81,9 +106,7 @@ const briques = [
       <ul class="materiel" role="list">
         {materiel.map((m) => (
           <li>
-            {m.icone
-              ? <div class="materiel__photo materiel__photo--icone"><m.icone size={72} strokeWidth={1.2} aria-hidden="true" /></div>
-              : <div class="materiel__photo"><img src={`/assets/img/materiel/${m.photo}`} alt={m.nom} width={m.l} height={m.h} loading="lazy" decoding="async" /></div>}
+            <div class="materiel__photo"><img src={`/assets/img/materiel/${m.photo}`} alt={m.nom} width={m.l} height={m.h} loading="lazy" decoding="async" /></div>
             <div class="materiel__texte">
               <h3>{m.nom}</h3>
               <p data-en={m.en}>{m.texte}</p>

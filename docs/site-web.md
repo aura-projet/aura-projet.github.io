@@ -33,14 +33,18 @@ boutons, mêmes couleurs d’icônes. Les règles sont dans [`DESIGN.md`](../DES
 | `le-projet.html` | Fonctionnement, limites et quatre situations détectées |
 | `comparatif.html`, `faq.html`, `equipe.html` | Comparatif, questions fréquentes et équipe |
 | `suggestions.html` | Idées et support |
-| `connexion.html` | Accès au dashboard et demande de compte |
 | `mentions-legales.html` | Mentions légales et confidentialité |
-| `demo.html`, `satisfaction.html` | Anciennes adresses, redirigées. Le QR code « avis » passe par `satisfaction.html?src=qr` |
+| `connexion.html`, `demo.html`, `satisfaction.html` | Anciennes adresses, redirigées. La vitrine ne propose plus de connexion au dashboard. Le QR code « avis » passe par `satisfaction.html?src=qr` |
 | `404.html` | Page d'erreur servie par GitHub Pages pour toute adresse inconnue |
 
-Le choix de la langue et du thème est gardé dans le navigateur. Le texte
-anglais est dans l’attribut `data-en`, à côté du français, ou passe par
-`useLangue()` dans un composant React. Les animations suivent le réglage
+Le site existe en français, anglais, espagnol, allemand et italien. Le choix de
+la langue et du thème est gardé dans le navigateur. Le texte anglais est dans
+l’attribut `data-en`, à côté du français, ou dans `src/lib/textes.ts` pour les
+composants React. Les trois autres langues sont dans
+`site/assets/data/langues/`, rangées par texte anglais : si l’anglais change,
+la clé change aussi. Après `npm run build`, `npm run langues` signale les
+traductions manquantes. L’espagnol, l’allemand et l’italien n’ont pas été relus
+par des personnes dont c’est la langue. Les animations suivent le réglage
 système `prefers-reduced-motion`.
 
 La police Instrument Sans (SIL OFL) est servie par le site. Les icônes
@@ -59,11 +63,13 @@ src/
 └── styles/                      base.css (couleurs), commun.css, un fichier par page
 site/assets/
 ├── data/config.json             CONFIGURATION (mail, réseaux, URL du site)
-├── js/                          thème et langue avant l’affichage, page de connexion
+├── data/langues/                espagnol, allemand, italien
+├── js/                          thème, langue et menus
 ├── img/photos/                  photos d’ambiance générées par IA
 ├── img/console/                 captures du dashboard en mode simulé
 ├── img/materiel/, tech/, brand/ matériel réel, technologies, logos
 └── qr/                          QR codes générés : ne pas modifier à la main
+tools/verifier_langues.mjs       vérifie que rien ne manque dans les langues
 tools/generate_qr.py             génère site/assets/qr/ à partir de config.json
 dist/                            résultat du build, non suivi par Git
 ```
@@ -138,8 +144,6 @@ générateur de QR codes.
 | `siteUrl` | Adresse publique du site, utilisée dans les QR codes | obligatoire |
 | `supportEmail` | Adresse de support (Gmail d'AURA) | le site affiche « bientôt disponible », pas de QR code support |
 | `suggestions.endpoint` | Formulaire Formspree qui reçoit les idées et demandes d’aide | le site ouvre la messagerie du visiteur |
-| `dashboard.loginUrl` | Adresse HTTPS de connexion au dashboard | la page Connexion annonce que l’accès n’est pas ouvert |
-| `support.endpoint` | Formulaire Formspree qui reçoit les demandes de compte | le site ouvre la messagerie du visiteur |
 | `socials[].url` | Lien de chaque réseau social | le réseau n'est pas affiché, pas de QR code |
 
 ### 5.1 Adresse de support
@@ -219,7 +223,7 @@ publié).
 
 | Je veux… | Où |
 |---|---|
-| modifier un texte | la page dans `src/pages/`, en français et dans `data-en` |
+| modifier un texte | la page dans `src/pages/`, en français et dans `data-en`, puis les trois fichiers de `site/assets/data/langues/` |
 | changer une couleur | `src/styles/base.css`, dans les deux thèmes |
 | remplacer une photo | `site/assets/img/photos/`, mêmes noms de fichiers (`-g` et `-p`) |
 | corriger une fiche du matériel | `src/scenes/materiel/contenu.ts` |

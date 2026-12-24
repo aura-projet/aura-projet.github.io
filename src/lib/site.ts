@@ -1,4 +1,4 @@
-import { Home, Route, Scale, CircleHelp, Users, Lightbulb, LogIn } from 'lucide-react';
+import { Home, Route, Scale, CircleHelp, Users, Lightbulb } from 'lucide-react';
 
 /** Rubriques du site. La couleur reprend celle de la barre du dashboard. */
 export const rubriques = [
@@ -8,7 +8,14 @@ export const rubriques = [
   { cle: 'faq', href: 'faq.html', fr: 'FAQ', en: 'FAQ', icone: CircleHelp, couleur: 'jaune' },
   { cle: 'equipe', href: 'equipe.html', fr: 'Équipe', en: 'Team', icone: Users, couleur: 'vert' },
   { cle: 'idees', href: 'suggestions.html', fr: 'Idées et support', en: 'Ideas and support', icone: Lightbulb, couleur: 'corail' },
-  { cle: 'connexion', href: 'connexion.html', fr: 'Connexion', en: 'Sign in', icone: LogIn, couleur: 'violet' },
+] as const;
+
+export const langues = [
+  { code: 'fr', nom: 'Français' },
+  { code: 'en', nom: 'English' },
+  { code: 'es', nom: 'Español' },
+  { code: 'de', nom: 'Deutsch' },
+  { code: 'it', nom: 'Italiano' },
 ] as const;
 
 export type CleRubrique = (typeof rubriques)[number]['cle'] | 'aucune';

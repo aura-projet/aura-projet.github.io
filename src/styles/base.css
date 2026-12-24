@@ -40,6 +40,7 @@
   --large: 1200px;
   --section: clamp(72px, 9vw, 128px);
   --barre-bas: 0px;
+  --tete: 64px;
 }
 
 :root[data-theme='light'] {

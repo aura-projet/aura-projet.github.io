@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef } from 'react';
 import {
   Box3,
   DirectionalLight,
+  InstancedMesh,
+  Mesh,
   NeutralToneMapping,
   Object3D,
   PerspectiveCamera,
@@ -13,28 +15,27 @@ import {
   Vector3,
 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { ETIQUETTES } from './contenu';
 import { construireMaquette, textureHalo, type Teintes } from './modeles';
 
 export type Reperes = {
+  /** Une étiquette et son trait par entrée de ETIQUETTES. */
+  etiquettes: (HTMLElement | null)[];
   traits: (SVGPathElement | null)[];
-  pastilles: (HTMLElement | null)[];
   flux: (HTMLElement | null)[];
   fleches: (HTMLElement | null)[];
-  /** Pour chaque étiquette : x, y du départ du trait, puis son sens (+1 vers la droite). */
-  departs: Float32Array;
+  /** Avancement du défilement : 0 = assemblé, 1 à 4 = un élément ouvert, 5 = tout démonté. */
+  avance: number;
   redessiner: () => void;
 };
 
 export type PropsScene = {
-  eclate: boolean;
-  choix: number | null;
   compact: boolean;
   theme: 'dark' | 'light';
   calme: boolean;
   actif: boolean;
   reperes: Reperes;
-  onChoix: (i: number | null) => void;
-  onGeste: () => void;
+  onPiece: (i: number) => void;
   onPret: () => void;
 };
 
@@ -53,17 +54,25 @@ function avancer(r: Ressort, dt: number, raideur: number, amorti: number): boole
   return true;
 }
 
-const AZIMUT = 0.36;
+/** Orientation de la caméra à chaque étape. */
+const AZIMUTS = [0.36, 0.5, 0.2, 0.55, 0.24, 0.36];
 const DEBATTEMENT = 0.62;
-const HAUTEUR = 0.44;
-/** Décalage des pastilles numérotées par rapport au point visé, sur petit écran. */
-const DECALAGES = [-34, -36, 40, 30, -6, 42, 34, -40];
+/** Hauteur de la caméra : plus haute sur l'antenne, pour que le serveur sorte du champ. */
+const HAUTEURS = [0.44, 0.44, 0.92, 0.5, 0.44, 0.44];
 const NB = 4;
+const FIN = AZIMUTS.length - 1;
+/** Étapes larges et basses : l'objet prend toute la largeur, les étiquettes vont dans les coins. */
+const enCoins = (etape: number, compact: boolean) => etape === 0 || etape === FIN || (compact && etape === 2);
 
 const arrondi = (n: number) => Math.round(n * 10) / 10;
+/** Passage doux de 0 à 1. */
+const lisse = (n: number) => {
+  const x = borner(n, 0, 1);
+  return x * x * (3 - 2 * x);
+};
 const borner = (n: number, a: number, b: number) => (n < a ? a : n > b ? b : n);
 
-function Monde({ eclate, choix, compact, theme, calme, actif, reperes, onChoix, onGeste, onPret }: PropsScene) {
+function Monde({ compact, theme, calme, actif, reperes, onPiece, onPret }: PropsScene) {
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
   const camera = useThree((s) => s.camera) as PerspectiveCamera;
@@ -77,29 +86,27 @@ function Monde({ eclate, choix, compact, theme, calme, actif, reperes, onChoix, 
   useEffect(() => () => halo.dispose(), [halo]);
 
   const etat = useRef({
-    eclat: ressort(0),
-    mise: [ressort(0), ressort(0), ressort(0), ressort(0)],
-    poids: new Float32Array(NB),
-    azimut: ressort(AZIMUT),
-    zoom: ressort(1),
+    eclats: [ressort(0), ressort(0), ressort(0), ressort(0)],
+    pose: new Float32Array(NB),
+    azimut: ressort(AZIMUTS[0]),
+    hauteur: ressort(HAUTEURS[0]),
+    recul: ressort(8),
     cx: ressort(0),
     cy: ressort(0),
     cz: ressort(0),
-    recul: 8,
-    centre: new Vector3(),
-    coins: Array.from({ length: 64 }, () => new Vector3()),
-    px: new Float32Array(NB),
-    py: new Float32Array(NB),
-    bx: new Float32Array(NB),
-    by: new Float32Array(NB),
+    /** Rotation ajoutée par le visiteur, oubliée au changement d'étape. */
+    geste: 0,
+    etape: 0,
+    cadres: AZIMUTS.map(() => ({ c: new Vector3(), d: 8 })),
+    coins: AZIMUTS.map(() => [] as Vector3[]),
     v: new Vector3(),
     w: new Vector3(),
     pret: false,
     figer: true,
   }).current;
 
-  const rappels = useRef({ onChoix, onGeste, onPret });
-  rappels.current = { onChoix, onGeste, onPret };
+  const rappels = useRef({ onPiece, onPret });
+  rappels.current = { onPiece, onPret };
 
   /* Rendu : tons neutres, ombres douces, reflets d'une pièce claire générée sur place. */
   useEffect(() => {
@@ -119,80 +126,98 @@ function Monde({ eclate, choix, compact, theme, calme, actif, reperes, onChoix, 
     };
   }, [gl, scene, invalidate]);
 
-  /* Emprise des quatre éléments dans les deux états, calculée une fois. */
+  /* Ce qui doit tenir à l'écran à chaque étape, calculé une fois. */
   useEffect(() => {
-    const tout = new Box3();
     const boite = new Box3();
-    let i = 0;
-    for (const e of [1, 0]) {
-      maquette.poser(e, [0, 0, 0, 0]);
+    AZIMUTS.forEach((_, k) => {
+      maquette.poser([0, 1, 2, 3].map((i) => (k > i ? 1 : 0)));
       maquette.racine.updateMatrixWorld(true);
-      for (const g of maquette.groupes) {
-        boite.setFromObject(g);
-        tout.union(boite);
-        for (const x of [boite.min.x, boite.max.x])
-          for (const y of [boite.min.y, boite.max.y]) for (const z of [boite.min.z, boite.max.z]) etat.coins[i++].set(x, y, z);
-      }
-    }
-    tout.getCenter(etat.centre);
-    etat.centre.y *= 0.8;
-    etat.cx.x = etat.cx.c = etat.centre.x;
-    etat.cy.x = etat.cy.c = etat.centre.y;
-    etat.cz.x = etat.cz.c = etat.centre.z;
+      const objets = k === 0 || k === FIN ? maquette.groupes : maquette.cadrages[k - 1];
+      const coins: Vector3[] = [];
+      for (const o of objets)
+        o.traverse((m) => {
+          if (!(m instanceof Mesh)) return;
+          // Une boîte par pièce : le cadrage suit la vraie silhouette.
+          if (m instanceof InstancedMesh) m.computeBoundingBox();
+          else m.geometry.computeBoundingBox();
+          const b = (m instanceof InstancedMesh ? m.boundingBox : m.geometry.boundingBox) as Box3;
+          for (const x of [b.min.x, b.max.x])
+            for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) coins.push(new Vector3(x, y, z).applyMatrix4(m.matrixWorld));
+        });
+      etat.coins[k] = coins;
+      boite.setFromPoints(coins).getCenter(etat.cadres[k].c);
+    });
   }, [maquette, etat]);
 
-  const viser = (azimut: number, recul: number, x: number, y: number, z: number) => {
-    const ch = Math.cos(HAUTEUR);
-    camera.position.set(x + Math.sin(azimut) * ch * recul, y + Math.sin(HAUTEUR) * recul, z + Math.cos(azimut) * ch * recul);
+  const viser = (azimut: number, hauteur: number, recul: number, x: number, y: number, z: number) => {
+    const ch = Math.cos(hauteur);
+    camera.position.set(x + Math.sin(azimut) * ch * recul, y + Math.sin(hauteur) * recul, z + Math.cos(azimut) * ch * recul);
     camera.lookAt(x, y, z);
     camera.updateMatrixWorld();
   };
 
-  /* Recul de la caméra : le plus près possible sans que la maquette sorte de la zone libre. */
+  /* Recul de la caméra à chaque étape : au plus près, en laissant la place des étiquettes. */
   useEffect(() => {
     if (size.width < 2 || size.height < 2) return;
-    const lx = compact ? 0.9 : 0.76;
-    const haut = compact ? 0.9 : 0.97;
-    const bas = compact ? 0.92 : 0.97;
-    let pres = 1.5;
-    let loin = 40;
-    for (let n = 0; n < 20; n++) {
-      const d = (pres + loin) / 2;
-      viser(AZIMUT, d, etat.centre.x, etat.centre.y, etat.centre.z);
-      let tient = true;
-      for (const c of etat.coins) {
-        etat.v.copy(c).project(camera);
-        if (Math.abs(etat.v.x) > lx || etat.v.y > haut || etat.v.y < -bas) tient = false;
+    AZIMUTS.forEach((azimut, k) => {
+      const ensemble = enCoins(k, compact);
+      const lx = ensemble ? 0.94 : compact ? 0.52 : 0.6;
+      const ly = ensemble ? 0.6 : 0.84;
+      const { c } = etat.cadres[k];
+      let pres = 1;
+      let loin = 40;
+      // Deux passes : on recentre l'image sur ce qui se voit, puis on règle la distance.
+      for (let passe = 0; passe < 3; passe++) {
+        pres = 1;
+        loin = 40;
+        for (let n = 0; n < 18; n++) {
+          const d = (pres + loin) / 2;
+          viser(azimut, HAUTEURS[k], d, c.x, c.y, c.z);
+          const tient = etat.coins[k].every((p) => {
+            etat.v.copy(p).project(camera);
+            return Math.abs(etat.v.x) <= lx && Math.abs(etat.v.y) <= ly;
+          });
+          if (tient) loin = d;
+          else pres = d;
+        }
+        viser(azimut, HAUTEURS[k], loin, c.x, c.y, c.z);
+        let haut = -9;
+        let bas = 9;
+        for (const p of etat.coins[k]) {
+          etat.v.copy(p).project(camera);
+          haut = Math.max(haut, etat.v.y);
+          bas = Math.min(bas, etat.v.y);
+        }
+        c.y += ((haut + bas) / 2) * Math.tan((camera.fov * Math.PI) / 360) * loin / Math.cos(HAUTEURS[k]);
       }
-      if (tient) loin = d;
-      else pres = d;
-    }
-    etat.recul = loin;
+      etat.cadres[k].d = loin;
+    });
     etat.figer = true;
     invalidate();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [size.width, size.height, compact]);
 
-  /* Cibles des ressorts quand l'état change. */
-  useEffect(() => {
-    etat.eclat.c = eclate ? 1 : 0;
-    for (let i = 0; i < NB; i++) etat.mise[i].c = choix === i ? 1 : 0;
-    if (choix === null) {
-      etat.cx.c = etat.centre.x;
-      etat.cy.c = etat.centre.y;
-      etat.cz.c = etat.centre.z;
-      etat.zoom.c = 1;
-    } else {
-      const c = maquette.centres[choix];
-      const part = compact ? 0.04 : 0.25;
-      etat.cx.c = etat.centre.x + (c.x - etat.centre.x) * part;
-      etat.cy.c = etat.centre.y + (c.y - etat.centre.y) * part;
-      etat.cz.c = etat.centre.z + (c.z - etat.centre.z) * part;
-      etat.zoom.c = compact ? 0.94 : 0.9;
+  /* Cibles des ressorts, lues dans l'avancement du défilement. Tout s'inverse en remontant. */
+  const suivre = () => {
+    const p = reperes.avance;
+    for (let i = 0; i < NB; i++) etat.eclats[i].c = lisse((p - i - 0.12) / 0.7);
+    const k = Math.min(Math.floor(p), FIN - 1);
+    const f = lisse((p - k - 0.15) / 0.7);
+    const a = etat.cadres[k];
+    const b = etat.cadres[k + 1];
+    const etape = Math.round(p);
+    if (etape !== etat.etape) {
+      etat.etape = etape;
+      etat.geste = 0;
     }
+    etat.azimut.c = AZIMUTS[k] + (AZIMUTS[k + 1] - AZIMUTS[k]) * f + etat.geste;
+    etat.hauteur.c = HAUTEURS[k] + (HAUTEURS[k + 1] - HAUTEURS[k]) * f;
+    etat.recul.c = a.d + (b.d - a.d) * f;
+    etat.cx.c = a.c.x + (b.c.x - a.c.x) * f;
+    etat.cy.c = a.c.y + (b.c.y - a.c.y) * f;
+    etat.cz.c = a.c.z + (b.c.z - a.c.z) * f;
     if (calme) etat.figer = true;
-    invalidate();
-  }, [eclate, choix, compact, calme, maquette, etat, invalidate]);
+  };
 
   /* Couleurs lues dans les jetons CSS du site. */
   useEffect(() => {
@@ -218,7 +243,7 @@ function Monde({ eclate, choix, compact, theme, calme, actif, reperes, onChoix, 
     };
   }, [theme, maquette, scene, invalidate]);
 
-  /* Gestes : glisser à l'horizontale pour tourner, cliquer pour choisir. Le défilement vertical reste au navigateur. */
+  /* Gestes : glisser à l'horizontale pour tourner, toucher un élément pour y aller. Le défilement vertical reste au navigateur. */
   useEffect(() => {
     const el = gl.domElement;
     const rayon = new Raycaster();
@@ -235,7 +260,7 @@ function Monde({ eclate, choix, compact, theme, calme, actif, reperes, onChoix, 
       glisse = false;
       x0 = e.clientX;
       y0 = e.clientY;
-      a0 = etat.azimut.c;
+      a0 = etat.geste;
     };
     const mouvement = (e: PointerEvent) => {
       if (!suivi) return;
@@ -246,9 +271,8 @@ function Monde({ eclate, choix, compact, theme, calme, actif, reperes, onChoix, 
         glisse = true;
         el.setPointerCapture(e.pointerId);
         el.classList.add('eclate-saisi');
-        rappels.current.onGeste();
       }
-      etat.azimut.c = borner(a0 - dx * 0.006, AZIMUT - DEBATTEMENT, AZIMUT + DEBATTEMENT);
+      etat.geste = borner(a0 - dx * 0.006, -DEBATTEMENT, DEBATTEMENT);
       invalidate();
     };
     const fin = (e: PointerEvent) => {
@@ -264,16 +288,14 @@ function Monde({ eclate, choix, compact, theme, calme, actif, reperes, onChoix, 
       point.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
       rayon.setFromCamera(point, camera);
       const touches = rayon.intersectObject(maquette.racine, true);
-      let trouve: number | null = null;
       for (const t of touches) {
         let o: Object3D | null = t.object;
         while (o && o.userData.part === undefined) o = o.parent;
         if (o) {
-          trouve = o.userData.part as number;
-          break;
+          rappels.current.onPiece(o.userData.part as number);
+          return;
         }
       }
-      rappels.current.onChoix(trouve);
     };
     const abandon = () => {
       suivi = false;
@@ -305,74 +327,55 @@ function Monde({ eclate, choix, compact, theme, calme, actif, reperes, onChoix, 
   const tracer = () => {
     const L = size.width;
     const H = size.height;
-    const { px, py, bx, by, v, w } = etat;
-    for (let i = 0; i < NB; i++) {
-      v.setFromMatrixPosition(maquette.ancres[i].matrixWorld).project(camera);
-      px[i] = (v.x * 0.5 + 0.5) * L;
-      py[i] = (0.5 - v.y * 0.5) * H;
-    }
-
-    if (compact) {
-      for (let i = 0; i < NB; i++) {
-        bx[i] = borner(px[i] + DECALAGES[i * 2], 24, L - 24);
-        by[i] = borner(py[i] + DECALAGES[i * 2 + 1], 24, H - 24);
+    const { v, w } = etat;
+    const bord = compact ? 0 : Math.max(8, L * 0.05);
+    if (enCoins(etat.etape, compact)) {
+      const marge = compact ? 0 : H * 0.13;
+      ETIQUETTES.forEach((e, i) => {
+        const el = reperes.etiquettes[i];
+        if (!el || !e.etapes.includes(etat.etape)) return;
+        v.setFromMatrixPosition(maquette.ancres[e.ancre].matrixWorld).project(camera);
+        const x = (v.x * 0.5 + 0.5) * L;
+        const y = (0.5 - v.y * 0.5) * H;
+        const l = el.offsetWidth;
+        const enHaut = Boolean(e.haut);
+        const gauche = e.cote < 0 ? bord : L - bord - l;
+        const haut = enHaut ? marge : H - el.offsetHeight - Math.max(24, marge);
+        el.style.transform = `translate(${arrondi(gauche)}px,${arrondi(haut)}px)`;
+        reperes.traits[i]?.setAttribute('d', `M${arrondi(borner(x, gauche + 14, gauche + l - 14))} ${arrondi(enHaut ? haut + el.offsetHeight : haut)}L${arrondi(x)} ${arrondi(y)}`);
+      });
+    } else
+    for (const cote of [-1, 1] as const) {
+      // Les étiquettes d'un même côté se rangent de haut en bas sans se toucher.
+      const pile: { i: number; x: number; y: number; l: number; h: number; haut: number }[] = [];
+      ETIQUETTES.forEach((e, i) => {
+        const el = reperes.etiquettes[i];
+        if (!el || e.cote !== cote || !e.etapes.includes(etat.etape)) return;
+        v.setFromMatrixPosition(maquette.ancres[e.ancre].matrixWorld).project(camera);
+        const y = (0.5 - v.y * 0.5) * H;
+        const h = el.offsetHeight;
+        pile.push({ i, x: (v.x * 0.5 + 0.5) * L, y, l: el.offsetWidth, h, haut: y - h / 2 });
+      });
+      pile.sort((a, b) => a.y - b.y);
+      let libre = 2;
+      for (const e of pile) {
+        e.haut = Math.max(e.haut, libre);
+        libre = e.haut + e.h + 8;
       }
-      // Deux pastilles trop proches s'écartent l'une de l'autre.
-      for (let tour = 0; tour < 3; tour++)
-        for (let i = 0; i < NB; i++)
-          for (let j = i + 1; j < NB; j++) {
-            let dx = bx[j] - bx[i];
-            let dy = by[j] - by[i];
-            const d = Math.hypot(dx, dy) || 1;
-            if (d >= 48) continue;
-            const pousse = (48 - d) / 2;
-            dx /= d;
-            dy /= d;
-            bx[i] = borner(bx[i] - dx * pousse, 24, L - 24);
-            by[i] = borner(by[i] - dy * pousse, 24, H - 24);
-            bx[j] = borner(bx[j] + dx * pousse, 24, L - 24);
-            by[j] = borner(by[j] + dy * pousse, 24, H - 24);
-          }
-    }
-
-    for (let i = 0; i < NB; i++) {
-      const trait = reperes.traits[i];
-      if (!trait) continue;
-      if (compact) {
-        const pastille = reperes.pastilles[i];
-        if (pastille) pastille.style.transform = `translate(${arrondi(bx[i] - 22)}px,${arrondi(by[i] - 22)}px)`;
-        const dx = px[i] - bx[i];
-        const dy = py[i] - by[i];
-        const d = Math.hypot(dx, dy);
-        if (d < 26) trait.setAttribute('d', '');
-        else
-          trait.setAttribute(
-            'd',
-            `M${arrondi(bx[i] + (dx / d) * 16)} ${arrondi(by[i] + (dy / d) * 16)}L${arrondi(px[i] - (dx / d) * 5)} ${arrondi(py[i] - (dy / d) * 5)}`,
-          );
-        continue;
+      let limite = H - 2;
+      for (const e of [...pile].reverse()) {
+        e.haut = Math.min(e.haut, limite - e.h);
+        limite = e.haut - 8;
       }
-      const sx = reperes.departs[i * 3];
-      const sy = reperes.departs[i * 3 + 1];
-      const sens = reperes.departs[i * 3 + 2];
-      const dehors = px[i] < 0 || px[i] > L || py[i] < 0 || py[i] > H;
-      if (!sens || dehors) {
-        trait.setAttribute('d', '');
-        continue;
+      for (const e of pile) {
+        const gauche = cote < 0 ? bord : L - bord - e.l;
+        reperes.etiquettes[e.i]!.style.transform = `translate(${arrondi(gauche)}px,${arrondi(e.haut)}px)`;
+        const sx = cote < 0 ? gauche + e.l : gauche;
+        const sy = e.haut + e.h / 2;
+        // Quand l'étiquette couvre déjà le point visé, pas de trait.
+        const utile = cote < 0 ? e.x - sx > 6 : sx - e.x > 6;
+        reperes.traits[e.i]?.setAttribute('d', utile ? `M${arrondi(sx)} ${arrondi(sy)}L${arrondi(e.x)} ${arrondi(e.y)}` : '');
       }
-      // Objet au-dessus de l'étiquette : trait direct depuis l'icône, sans coude.
-      if (sens * (px[i] - sx) < 28) {
-        const ix = sx - sens * 33;
-        const iy = sy + (py[i] < sy ? -20 : 20);
-        const e = Math.hypot(px[i] - ix, py[i] - iy) || 1;
-        trait.setAttribute('d', `M${arrondi(ix)} ${arrondi(iy)}L${arrondi(px[i] - ((px[i] - ix) / e) * 7)} ${arrondi(py[i] - ((py[i] - iy) / e) * 7)}`);
-        continue;
-      }
-      const kx = sx + sens * 28;
-      const dx = px[i] - kx;
-      const dy = py[i] - sy;
-      const d = Math.hypot(dx, dy) || 1;
-      trait.setAttribute('d', `M${arrondi(sx)} ${arrondi(sy)}H${arrondi(kx)}L${arrondi(px[i] - (dx / d) * 7)} ${arrondi(py[i] - (dy / d) * 7)}`);
     }
 
     for (let i = 0; i < maquette.flux.length; i++) {
@@ -383,7 +386,8 @@ function Monde({ eclate, choix, compact, theme, calme, actif, reperes, onChoix, 
       w.setFromMatrixPosition(f.vers.matrixWorld).project(camera);
       const angle = (Math.atan2(-(w.y - v.y) * H, (w.x - v.x) * L) * 180) / Math.PI;
       v.setFromMatrixPosition(f.milieu.matrixWorld).project(camera);
-      const x = borner((v.x * 0.5 + 0.5) * L, 30, L - 30);
+      const demi = puce.offsetWidth / 2;
+      const x = borner((v.x * 0.5 + 0.5) * L, demi, L - demi);
       const y = borner((0.5 - v.y * 0.5) * H, 14, H - 14);
       puce.style.transform = `translate(${arrondi(x)}px,${arrondi(y)}px) translate(-50%,-50%)`;
       const fleche = reperes.fleches[i];
@@ -392,31 +396,25 @@ function Monde({ eclate, choix, compact, theme, calme, actif, reperes, onChoix, 
   };
 
   useFrame((_, delta) => {
-    const dt = Math.min(delta, 1 / 30);
+    const dt = Math.min(delta, 1 / 10);
     let bouge = false;
+    suivre();
+    const ressorts = [...etat.eclats, etat.azimut, etat.hauteur, etat.recul, etat.cx, etat.cy, etat.cz];
     if (etat.figer) {
       etat.figer = false;
-      for (const r of [etat.eclat, ...etat.mise, etat.azimut, etat.zoom, etat.cx, etat.cy, etat.cz]) {
+      for (const r of ressorts) {
         r.x = r.c;
         r.v = 0;
       }
     } else {
-      // Deux demi-pas : le ressort reste stable même quand une image tarde.
-      for (let pas = 0; pas < 2; pas++) {
-        const h = dt / 2;
-        bouge = avancer(etat.eclat, h, 70, 15) || bouge;
-        for (let i = 0; i < NB; i++) bouge = avancer(etat.mise[i], h, 90, 18) || bouge;
-        bouge = avancer(etat.azimut, h, 190, 26) || bouge;
-        bouge = avancer(etat.zoom, h, 60, 15.5) || bouge;
-        bouge = avancer(etat.cx, h, 60, 15.5) || bouge;
-        bouge = avancer(etat.cy, h, 60, 15.5) || bouge;
-        bouge = avancer(etat.cz, h, 60, 15.5) || bouge;
-      }
+      // Petits pas : le ressort reste stable même quand une image tarde.
+      const pas = Math.ceil(dt * 120);
+      for (let n = 0; n < pas; n++) for (const r of ressorts) bouge = avancer(r, dt / pas, 130, 23) || bouge;
     }
-    for (let i = 0; i < NB; i++) etat.poids[i] = etat.mise[i].x;
-    maquette.poser(etat.eclat.x, etat.poids);
+    for (let i = 0; i < NB; i++) etat.pose[i] = etat.eclats[i].x;
+    maquette.poser(etat.pose);
     maquette.racine.updateMatrixWorld(true);
-    viser(etat.azimut.x, etat.recul * etat.zoom.x, etat.cx.x, etat.cy.x, etat.cz.x);
+    viser(etat.azimut.x, etat.hauteur.x, etat.recul.x, etat.cx.x, etat.cy.x, etat.cz.x);
     tracer();
     if (!etat.pret) {
       etat.pret = true;

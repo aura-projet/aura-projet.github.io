@@ -60,15 +60,16 @@ export type Teintes = {
 
 export type Maquette = {
   racine: Group;
-  /** Un point à viser par élément, dans l'ordre de PIECES. */
-  ancres: Object3D[];
+  /** Les points visés par les étiquettes, rangés par nom. */
+  ancres: Record<string, Object3D>;
   /** Pour chaque flux : d'où il part, où il arrive, où poser son étiquette. */
   flux: { de: Object3D; vers: Object3D; milieu: Object3D }[];
   /** Les quatre groupes, pour mesurer la place qu'ils prennent. */
   groupes: Object3D[];
-  /** Centre de chaque élément une fois démonté, en unités de scène. */
-  centres: Vector3[];
-  poser(eclat: number, mise: ArrayLike<number>): void;
+  /** Pour chaque élément : ce qui doit tenir à l'écran quand la caméra s'en approche. */
+  cadrages: Object3D[][];
+  /** Un éclatement par élément, de 0 (fermé) à 1 (démonté). */
+  poser(eclats: ArrayLike<number>): void;
   teinter(t: Teintes): void;
   liberer(): void;
 };
@@ -583,7 +584,7 @@ export function construireMaquette(): Maquette {
   maille(boite(3, 4, 8.5, 0.5), M.argent, alfa, -43.2, 8, 0);
   maille(cylindreX(3.3, 9, 16), M.or, alfa, 49, 9, 0);
 
-  const circuitAlfa = piece(groupe(alfa, 0, 7.4, 0), 1, 0, 15, 0);
+  const circuitAlfa = piece(groupe(alfa, 0, 7.4, 0), 1, 0, 30, 0);
   {
     const g = plaque(contourAlfa(0.86), 1.2, 0, 12);
     uvDessus(g, 85, 56);
@@ -597,7 +598,7 @@ export function construireMaquette(): Maquette {
     maille(boite(1.3, 0.9, 2.4, 0.1), M.beige, circuitAlfa, -28, 1.65, 6);
   }
 
-  const capotAlfa = piece(groupe(alfa, 0, 9.4, 0), 1, 0, 36, 0);
+  const capotAlfa = piece(groupe(alfa, 0, 9.4, 0), 1, 0, 68, 0);
   maille(plaque(contourAlfa(1), 9, 3, 14), M.alfa, capotAlfa);
   maille(plaque(formeArrondie(30, 15, 4), 0.5, 0, 8), M.alfaJoint, capotAlfa, 6, 8.7, 0, false);
   maille(new CylinderGeometry(1.2, 1.2, 0.5, 12), M.vert, capotAlfa, -22, 8.75, -5, false);
@@ -637,11 +638,23 @@ export function construireMaquette(): Maquette {
   /* ===== 3. Alimentation ===== */
   const alim = piece(groupe(racine, ...POS_ALIM), 2, 0, 0, 28);
   alim.userData.part = 2;
+  const bloc = groupe(alim, 0, 0, 0);
+  let coqueAlim: Group;
   {
-    const bloc = groupe(alim, 0, 0, 0);
     // Le câble sort vers le Pi, les broches sont tournées vers le visiteur.
     bloc.rotation.y = PI / 2 + 0.16;
-    maille(boite(50, 36, 40, 7, 4), M.alim, bloc, 0, 18, 0);
+    maille(boite(50, 18, 40, 5, 4), M.alim, bloc, 0, 9, 0);
+    // L'intérieur, simplifié : un circuit, un transformateur et deux condensateurs.
+    maille(pave(42, 1.4, 32, 0, 0, 0), M.tranche, bloc, 0, 17.6, 0);
+    maille(boite(17, 12, 17, 1), M.ambre, bloc, -9, 24, 4);
+    maille(boite(18.5, 5, 9, 0.8), M.noir, bloc, -9, 24, 4);
+    for (const [x, z] of [[9, -7], [9, 6]]) {
+      maille(new CylinderGeometry(4.4, 4.4, 13, 24), M.noir, bloc, x, 24.4, z);
+      maille(new CylinderGeometry(3.9, 3.9, 0.4, 24), M.argent, bloc, x, 31, z, false);
+    }
+    maille(boite(9, 7, 3, 0.4), M.beige, bloc, -8, 21.5, -10);
+    coqueAlim = piece(groupe(bloc, 0, 18, 0), 2, 0, 44, 0);
+    maille(boite(50, 18, 40, 5, 4), M.alim, coqueAlim, 0, 9, 0);
     maille(new CylinderGeometry(14.5, 15.5, 3.2, 32).rotateZ(PI / 2), M.alim, bloc, -26, 18, 0);
     for (const z of [-9.5, 9.5]) {
       maille(cylindreX(2, 19, 14), M.argent, bloc, -36, 18, z);
@@ -670,6 +683,7 @@ export function construireMaquette(): Maquette {
   const SL = 200;
   const SH = 44;
   const SP = 150;
+  let facade: Object3D;
   {
     const coque = [
       pave(SL, 2, SP, 0, 1, 0),
@@ -678,7 +692,7 @@ export function construireMaquette(): Maquette {
       pave(SL - 4, SH - 2, 2, 0, SH / 2 + 1, -SP / 2 + 1),
     ];
     maille(fusion(coque), M.chassis, serveur);
-    maille(boite(SL, SH, 5, 1.2), M.facade, serveur, 0, SH / 2, SP / 2 - 2.5);
+    facade = maille(boite(SL, SH, 5, 1.2), M.facade, serveur, 0, SH / 2, SP / 2 - 2.5);
     for (const sx of [-1, 1]) {
       maille(boite(13, SH, 2.4, 0.8), M.chassis, serveur, sx * (SL / 2 + 6), SH / 2, SP / 2 - 1.2);
       for (const y of [10, 34]) maille(cylindreZ(2.3, 0.5, 14), M.sombre, serveur, sx * (SL / 2 + 6.5), y, SP / 2 + 0.05, false);
@@ -822,8 +836,27 @@ export function construireMaquette(): Maquette {
   }
 
   /* ===== Repères pour les flèches ===== */
-  const ancrePi = repere(couvercle, -42, 30.5, 8);
-  const ancres = [ancrePi, repere(capotAlfa, 22, 9, 16), repere(alim, 0, 24, 24), repere(couchesVm[3], 26, 15, 34)];
+  const ancres = {
+    pi: repere(couvercle, -42, 30.5, 8),
+    alfa: repere(capotAlfa, 22, 9, 16),
+    alim: repere(coqueAlim, 0, 16, 0),
+    vm: repere(couchesVm[3], 26, 15, 34),
+    couvercle: repere(couvercle, 38, 29, 20),
+    soc: repere(soc, -4, 2, 4),
+    prises: repere(prises, 40, 16, 12),
+    sd: repere(sd, -6, 0.6, 3),
+    antenne: repere(antenne, 38, 62, 8),
+    capot: repere(capotAlfa, -26, 9, 6),
+    puce: repere(circuitAlfa, -6, 2.2, 4),
+    coque: repere(coqueAlim, 8, 17, 8),
+    transfo: repere(bloc, -9, 30, 4),
+    condensateur: repere(bloc, 9, 31, -7),
+    netalertx: repere(couchesVm[2], -26, 8, 46),
+    core: repere(couchesVm[3], 26, 8, 46),
+    docker: repere(couchesVm[1], -62, 6, 46),
+    chassis: repere(serveur, 92, 30, SP / 2),
+  };
+  const cadrages: Object3D[][] = [[pi], [alfa.children[0], capotAlfa, circuitAlfa, antenne], [bloc], [facade, capot, vm]];
   const portCourant = repere(pi, -31.9, 8, 30);
   const portUsb = repere(pi, 45, 11, 19);
   const portReseau = repere(pi, 45, 12.5, -17.75);
@@ -833,19 +866,11 @@ export function construireMaquette(): Maquette {
     { de: portReseau, vers: repere(serveur, -85, 15, SP / 2), milieu: repere(serveur, -80, 6, SP / 2 + 30) },
   ];
 
-  const mm = (x: number, y: number, z: number) => new Vector3(x * ECHELLE, y * ECHELLE, z * ECHELLE);
-  const centres = [
-    mm(POS_PI[0], 62, POS_PI[2]),
-    mm(POS_ALFA[0] + 30, 40, POS_ALFA[2]),
-    mm(POS_ALIM[0], 14, POS_ALIM[2] - 10),
-    mm(POS_SERVEUR[0], 80, POS_SERVEUR[2] + 10),
-  ];
-
   let hauteurVm = 0;
-  const poser = (eclat: number, mise: ArrayLike<number>) => {
+  const poser = (eclats: ArrayLike<number>) => {
     for (let i = 0; i < pieces.length; i++) {
       const p = pieces[i];
-      const k = eclat + 0.35 * mise[p.part];
+      const k = eclats[p.part];
       p.obj.position.set(p.bx + p.ex * k, p.by + p.ey * k, p.bz + p.ez * k);
     }
     hauteurVm = Math.max(vm.position.y - SH, 0.001);
@@ -853,7 +878,7 @@ export function construireMaquette(): Maquette {
     tiretVm.dashSize = 5 / hauteurVm;
     tiretVm.gapSize = 4 / hauteurVm;
   };
-  poser(0, [0, 0, 0, 0]);
+  poser([0, 0, 0, 0]);
 
   const blanc = new Color('#ffffff');
   const teinter = (t: Teintes) => {
@@ -881,5 +906,5 @@ export function construireMaquette(): Maquette {
     });
   };
 
-  return { racine, ancres, flux, groupes: [pi, alfa, alim, serveur], centres, poser, teinter, liberer };
+  return { racine, ancres, flux, groupes: [pi, alfa, alim, serveur], cadrages, poser, teinter, liberer };
 }

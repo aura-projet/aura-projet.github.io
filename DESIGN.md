@@ -19,12 +19,13 @@ Le violet est la seule couleur d'action, sur toutes les pages. Le cyan reste dan
 
 Chaque rubrique a sa couleur d'icône, reprise du dashboard : Accueil lavande (`--c-lavande`), Le projet sarcelle
 (`--c-sarcelle`), Comparatif bleu ciel (`--c-ciel`), FAQ jaune (`--c-jaune`), Équipe vert (`--c-vert`), Idées et support
-corail (`--c-corail`), Connexion violet. États : `--ok`, `--warn`, `--bad`, toujours avec un mot ou une icône.
+corail (`--c-corail`). États : `--ok`, `--warn`, `--bad`, toujours avec un mot ou une icône.
 
 ## Police
 
 Instrument Sans partout (variable, servie par le site). Titres en 600, largeur 88 %. Chiffres tabulaires pour les valeurs
-techniques. Pas de police à chasse fixe hors commande réelle. Space Grotesk, Inter et JetBrains Mono ne sont plus utilisées.
+techniques. Sous 860 px, les titres reprennent leur largeur normale (100 %) et un interligne de 1,12 : resserrés, ils se
+lisaient mal sur téléphone. Pas de police à chasse fixe hors commande réelle. Space Grotesk, Inter et JetBrains Mono ne sont plus utilisées.
 
 ## Forme
 
@@ -41,16 +42,24 @@ techniques. Pas de police à chasse fixe hors commande réelle. Space Grotesk, I
 
 ## Mobile
 
-Sous 860 px, la navigation est une barre flottante en verre en bas de l'écran, comme sur le dashboard : quatre entrées et « Plus ». Cibles de
-44 px, aucun défilement horizontal, contenu utile avant l'image. `--barre-bas` réserve la place.
+Sous 860 px, l'en-tête reste en haut (thème et langue) et la navigation est une barre flottante opaque en bas : quatre
+entrées et « Plus ». La page s'efface dans un dégradé avant la barre, pour qu'aucun texte ne se lise à travers. « Plus »
+agrandit la barre en trois tuiles et passe le reste en gris et flou, comme sur le dashboard. Chaque entrée prend la place
+de son nom : vérifier les cinq langues à 320 px avant d'en changer une. Cibles de 44 px, aucun défilement horizontal,
+contenu utile avant l'image. `--barre-bas` et `--tete` réservent la place.
+
+Un tableau reste un tableau sur téléphone : colonnes courtes, un signe par case, une légende dessous.
 
 ## 3D
 
 Une seule scène, la vue éclatée du matériel (`src/scenes/materiel/`), avec three.js et React Three Fiber. Couleurs réelles
-des objets, violet pour les flèches et les calques de la VM. Elle se charge à l'approche de l'écran. Sans WebGL ou sans
-JavaScript, la liste HTML donne le même contenu. Si les animations sont réduites, elle s'affiche démontée, sans mouvement.
+des objets, violet pour les flèches et les calques de la VM. Le défilement la pilote : en descendant, chaque élément
+s'ouvre et ses pièces sont nommées ; en remontant, tout se referme. Les étapes sont aussi des boutons. Elle se charge à l'approche de l'écran. Sans WebGL ou sans
+JavaScript, la liste HTML donne le même contenu. Si les animations sont réduites ou si l'écran est trop bas, les
+boutons changent d'étape sans défilement.
 
 ## Textes
 
 Français d'étudiant, « nous », phrases courtes. Une idée par section. Ce qui n'est pas fini est écrit comme tel. Anglais
-dans `data-en` à côté du français (composants React : `useLangue()`).
+dans `data-en` à côté du français (composants React : `localiser()` et `src/lib/textes.ts`). Espagnol, allemand et italien
+dans `site/assets/data/langues/`. La langue se choisit avec un drapeau et une liste.

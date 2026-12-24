@@ -11,6 +11,11 @@
   } catch (e) { /* stockage indisponible : on garde le thème sombre par défaut */ }
   try {
     var lang = localStorage.getItem('aura-lang');
-    if (lang === 'en') root.setAttribute('lang', 'en');
+    if (/^(en|es|de|it)$/.test(lang)) root.setAttribute('lang', lang);
+    // Le dictionnaire part tout de suite : la traduction arrive plus tôt.
+    if (/^(es|de|it)$/.test(lang)) {
+      window.AURA_DICO_AMORCE = { langue: lang, promesse: fetch('/assets/data/langues/' + lang + '.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }) };
+      window.AURA_DICO_AMORCE.promesse.catch(function () { /* géré par preferences.js */ });
+    }
   } catch (e) { /* idem : français par défaut */ }
 })();

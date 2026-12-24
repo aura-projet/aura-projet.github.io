@@ -1,0 +1,18 @@
+---
+/* Drapeaux dessinés en SVG : Windows n'affiche pas les drapeaux du clavier. */
+interface Props { code: 'fr' | 'en' | 'es' | 'de' | 'it' }
+const { code } = Astro.props;
+const verticales = { fr: ['#0b3a9b', '#fff', '#e1202e'], it: ['#0a8a45', '#fff', '#d0272f'] } as const;
+---
+<svg class={`drapeau drapeau--${code}`} viewBox="0 0 24 16" width="24" height="16" aria-hidden="true" focusable="false">
+  {(code === 'fr' || code === 'it') && verticales[code].map((c, i) => <rect x={i * 8} width="8" height="16" fill={c} />)}
+  {code === 'es' && <><rect width="24" height="16" fill="#c8102e" /><rect y="4" width="24" height="8" fill="#ffc72c" /></>}
+  {code === 'de' && <><rect width="24" height="16" fill="#1a1a1a" /><rect y="5.33" width="24" height="5.34" fill="#d8232a" /><rect y="10.67" width="24" height="5.33" fill="#ffce00" /></>}
+  {code === 'en' && <>
+    <rect width="24" height="16" fill="#1d2f6f" />
+    <path d="M0 0 24 16M24 0 0 16" stroke="#fff" stroke-width="3.2" />
+    <path d="M0 0 24 16M24 0 0 16" stroke="#cf1b2b" stroke-width="1.2" />
+    <path d="M12 0V16M0 8H24" stroke="#fff" stroke-width="5" />
+    <path d="M12 0V16M0 8H24" stroke="#cf1b2b" stroke-width="3" />
+  </>}
+</svg>

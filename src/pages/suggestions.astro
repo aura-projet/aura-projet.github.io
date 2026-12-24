@@ -2,7 +2,7 @@
 import Page from '../layouts/Page.astro';
 import '../styles/idees.css';
 import Demande from '../components/Demande';
-import { CircleHelp, KeyRound, Mail } from 'lucide-react';
+import { CircleHelp, Mail } from 'lucide-react';
 ---
 <Page
   rubrique="idees"
@@ -24,7 +24,6 @@ import { CircleHelp, KeyRound, Mail } from 'lucide-react';
       <h2 id="titre-support">Support</h2>
       <ul role="list">
         <li class="teinte-rose"><Mail size={22} aria-hidden="true" /><span data-config="supportEmail">aura.support.ptut@gmail.com</span></li>
-        <li class="teinte-violet"><KeyRound size={22} aria-hidden="true" /><a href="connexion.html" data-en="Request access or a new password">Demander un accès ou un mot de passe</a></li>
         <li class="teinte-jaune"><CircleHelp size={22} aria-hidden="true" /><a href="faq.html" data-en="Read the FAQ">Lire la FAQ</a></li>
       </ul>
     </aside>

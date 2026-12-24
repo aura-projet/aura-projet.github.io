@@ -1,18 +1,22 @@
 /**
- * Vue éclatée du matériel AURA : Raspberry Pi, sonde Alfa, alimentation et machine virtuelle.
- * Le texte est une vraie liste dans la page ; la scène 3D vient s'ajouter quand le navigateur le permet.
+ * Vue éclatée du matériel AURA, pilotée par le défilement de la page : en descendant, chaque élément
+ * s'ouvre et montre ce qu'il contient ; en remontant, tout se referme.
+ * Les textes sont une vraie liste dans la page ; la scène 3D s'ajoute quand le navigateur le permet.
  */
-import { ArrowLeftRight, ArrowRight, Cpu, Layers, Plug, Wifi } from 'lucide-react';
-import { Component, Suspense, lazy, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { useLangue, useTheme } from '../../lib/langue';
-import { FLUX, PIECES, TEXTES } from './contenu';
+import { ArrowLeftRight, ArrowRight, Box, Boxes, Cpu, Plug, Server, Wifi } from 'lucide-react';
+import { Component, Suspense, lazy, useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { localiser, useLangue, useTheme } from '../../lib/langue';
+import { ETAPES, ETIQUETTES, FLUX, TEXTES } from './contenu';
 import type { Reperes } from './Scene3D';
 import './VueEclatee.css';
 
 const Scene3D = lazy(() => import('./Scene3D'));
 
-const ICONES = { pi: Cpu, alfa: Wifi, alim: Plug, vm: Layers };
-const LARGEUR_LARGE = 900;
+const ICONES = [Box, Cpu, Wifi, Plug, Server, Boxes];
+const FIN = ETAPES.length - 1;
+/** Mêmes seuils que dans VueEclatee.css. */
+const LARGEUR_LARGE = 820;
+const DEFILE = '(prefers-reduced-motion: no-preference) and (min-height: 480px)';
 
 class Garde extends Component<{ onErreur: () => void; children: ReactNode }, { casse: boolean }> {
   state = { casse: false };
@@ -44,8 +48,8 @@ export default function VueEclatee() {
   const theme = useTheme();
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
 
-  const [eclate, setEclate] = useState(false);
-  const [choix, setChoix] = useState<number | null>(null);
+  const [etape, setEtape] = useState(0);
+  const [defile, setDefile] = useState(true);
   const [compact, setCompact] = useState(false);
   const [calme, setCalme] = useState(false);
   const [proche, setProche] = useState(false);
@@ -55,17 +59,8 @@ export default function VueEclatee() {
   const [sans3d, setSans3d] = useState(false);
 
   const racine = useRef<HTMLElement>(null);
-  const vue = useRef<HTMLDivElement>(null);
-  const etiquettes = useRef<(HTMLLIElement | null)[]>([]);
-  const touche = useRef(false);
-  const reperes = useRef<Reperes>({
-    traits: [],
-    pastilles: [],
-    flux: [],
-    fleches: [],
-    departs: new Float32Array(PIECES.length * 3),
-    redessiner: () => {},
-  }).current;
+  const scene = useRef<HTMLDivElement>(null);
+  const reperes = useRef<Reperes>({ etiquettes: [], traits: [], flux: [], fleches: [], avance: 0, redessiner: () => {} }).current;
 
   /* Préférences du visiteur et capacités du navigateur. */
   useEffect(() => {
@@ -73,25 +68,27 @@ export default function VueEclatee() {
       setSans3d(true);
       return;
     }
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const mouvement = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const place = window.matchMedia(DEFILE);
     const maj = () => {
-      setCalme(mq.matches);
-      // Sans animation, on montre directement le matériel démonté.
-      if (mq.matches && !touche.current) setEclate(true);
+      setCalme(mouvement.matches);
+      setDefile(place.matches);
     };
     maj();
-    mq.addEventListener('change', maj);
+    mouvement.addEventListener('change', maj);
+    place.addEventListener('change', maj);
     const onglet = () => setOngletActif(!document.hidden);
     document.addEventListener('visibilitychange', onglet);
     return () => {
-      mq.removeEventListener('change', maj);
+      mouvement.removeEventListener('change', maj);
+      place.removeEventListener('change', maj);
       document.removeEventListener('visibilitychange', onglet);
     };
   }, []);
 
   /* Chargement de three.js à l'approche, pause hors écran. */
   useEffect(() => {
-    const el = vue.current;
+    const el = racine.current;
     if (!el || sans3d) return;
     const approche = new IntersectionObserver(
       (e) => {
@@ -100,163 +97,119 @@ export default function VueEclatee() {
           approche.disconnect();
         }
       },
-      { rootMargin: '700px 0px' },
+      { rootMargin: '900px 0px' },
     );
-    const presence = new IntersectionObserver((e) => setVisible(e[e.length - 1].isIntersecting), { threshold: [0, 0.5] });
+    const presence = new IntersectionObserver((e) => setVisible(e[e.length - 1].isIntersecting));
     approche.observe(el);
     presence.observe(el);
+    const ro = new ResizeObserver(() => setCompact(el.clientWidth < LARGEUR_LARGE));
+    ro.observe(el);
     return () => {
       approche.disconnect();
       presence.disconnect();
+      ro.disconnect();
     };
   }, [sans3d]);
 
-  /* La première fois que la scène est bien à l'écran, elle se démonte toute seule. */
-  useEffect(() => {
-    const el = vue.current;
-    if (!el || !pret || calme || touche.current) return;
-    let minuteur = 0;
-    const io = new IntersectionObserver(
-      (e) => {
-        if (!e[e.length - 1].isIntersecting) return;
-        io.disconnect();
-        minuteur = window.setTimeout(() => {
-          if (!touche.current) setEclate(true);
-        }, 650);
-      },
-      { threshold: 0.55 },
-    );
-    io.observe(el);
-    return () => {
-      io.disconnect();
-      window.clearTimeout(minuteur);
-    };
-  }, [pret, calme]);
-
-  /* Largeur disponible : étiquettes autour de l'objet, ou pastilles numérotées et onglets. */
-  useEffect(() => {
-    const el = racine.current;
-    if (!el) return;
-    const ro = new ResizeObserver(() => setCompact(el.clientWidth < LARGEUR_LARGE));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
-  /* Point de départ de chaque trait : le bord de l'étiquette tourné vers l'objet. */
+  /* Position du bloc et course disponible pour passer de la première à la dernière étape. */
   const mesurer = useCallback(() => {
-    const cadre = vue.current?.getBoundingClientRect();
-    if (!cadre) return;
-    etiquettes.current.forEach((el, i) => {
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      const aGauche = r.left + r.width / 2 < cadre.left + cadre.width / 2;
-      reperes.departs[i * 3] = (aGauche ? r.right + 6 : r.left - 6) - cadre.left;
-      reperes.departs[i * 3 + 1] = r.top + 25 - cadre.top;
-      reperes.departs[i * 3 + 2] = aGauche ? 1 : -1;
-    });
-    reperes.redessiner();
-  }, [reperes]);
-
-  useLayoutEffect(() => {
-    mesurer();
-  }, [mesurer, langue, compact, choix, pret]);
+    const el = racine.current;
+    const bloc = scene.current;
+    if (!el || !bloc) return null;
+    const haut = parseFloat(getComputedStyle(bloc).top) || 0;
+    return { depart: el.getBoundingClientRect().top + window.scrollY - haut, course: el.offsetHeight - bloc.offsetHeight };
+  }, []);
 
   useEffect(() => {
-    const ro = new ResizeObserver(mesurer);
-    if (vue.current) ro.observe(vue.current);
-    for (const el of etiquettes.current) if (el) ro.observe(el);
-    return () => ro.disconnect();
-  }, [mesurer]);
+    if (!defile || sans3d) return;
+    const suivre = () => {
+      const m = mesurer();
+      if (!m || m.course < 10) return;
+      const p = Math.min(Math.max((window.scrollY - m.depart) / m.course, 0), 1) * FIN;
+      if (Math.abs(p - reperes.avance) < 0.0005) return;
+      reperes.avance = p;
+      setEtape(Math.round(p));
+      reperes.redessiner();
+    };
+    suivre();
+    window.addEventListener('scroll', suivre, { passive: true });
+    window.addEventListener('resize', suivre);
+    return () => {
+      window.removeEventListener('scroll', suivre);
+      window.removeEventListener('resize', suivre);
+    };
+  }, [defile, sans3d, mesurer, reperes]);
 
-  const choisir = useCallback((i: number | null) => {
-    touche.current = true;
-    setChoix((avant) => (avant === i ? null : i));
-  }, []);
-  const basculer = (valeur: boolean) => {
-    touche.current = true;
-    setEclate(valeur);
-  };
-  const geste = useCallback(() => {
-    touche.current = true;
-  }, []);
+  const aller = useCallback(
+    (i: number) => {
+      const m = defile ? mesurer() : null;
+      if (m) {
+        window.scrollTo({ top: m.depart + (m.course * i) / FIN, behavior: 'smooth' });
+        return;
+      }
+      reperes.avance = i;
+      setEtape(i);
+      reperes.redessiner();
+    },
+    [defile, mesurer, reperes],
+  );
+  const versPiece = useCallback((i: number) => aller(i + 1), [aller]);
   const estPret = useCallback(() => setPret(true), []);
   const panne = useCallback(() => setSans3d(true), []);
 
-  const t = (texte: { fr: string; en: string }) => texte[langue];
-  const fiche = choix === null ? null : PIECES[choix];
+  /* Les étiquettes changent de taille avec la langue ou la police : la scène les replace. */
+  useEffect(() => reperes.redessiner(), [reperes, langue, etape, compact, pret]);
+
+  const t = (texte: { fr: string; en: string }) => localiser(texte, langue);
 
   return (
-    <section
-      ref={racine}
-      className={`eclate${sans3d ? ' eclate--texte' : ''}${pret ? ' eclate--pret' : ''}`}
-      data-i18n-managed
-      data-etat={eclate ? 'demonte' : 'assemble'}
-      data-choix={fiche ? fiche.id : undefined}
-      onKeyDown={(e) => {
-        if (e.key === 'Escape' && choix !== null) setChoix(null);
-      }}
-    >
-      <div className="eclate-barre">
-        <div className="eclate-bascule" role="group" aria-label={t(TEXTES.groupe)}>
-          <button type="button" className="eclate-bascule-choix" aria-pressed={!eclate} onClick={() => basculer(false)}>
-            {t(TEXTES.assemble)}
-          </button>
-          <button type="button" className="eclate-bascule-choix" aria-pressed={eclate} onClick={() => basculer(true)}>
-            {t(TEXTES.demonte)}
-          </button>
-        </div>
-        <p className="eclate-aide">{t(TEXTES.aide)}</p>
-      </div>
-
-      <div className="eclate-cadre">
-        <div className="eclate-vue" ref={vue}>
+    <section ref={racine} className={`eclate${sans3d ? ' eclate--texte' : ''}${pret ? ' eclate--pret' : ''}`} data-i18n-managed data-etape={etape}>
+      <div className="eclate-scene" ref={scene}>
+        <div className="eclate-vue">
           <div className="eclate-toile" aria-hidden="true">
             {proche && !sans3d && (
               <Garde onErreur={panne}>
                 <Suspense fallback={null}>
                   <Scene3D
-                    eclate={eclate}
-                    choix={choix}
                     compact={compact}
                     theme={theme}
                     calme={calme}
                     actif={visible && ongletActif}
                     reperes={reperes}
-                    onChoix={choisir}
-                    onGeste={geste}
+                    onPiece={versPiece}
                     onPret={estPret}
                   />
                 </Suspense>
               </Garde>
             )}
           </div>
+          {!pret && <p className="eclate-charge">{t(TEXTES.charge)}</p>}
 
           <svg className="eclate-traits" aria-hidden="true" focusable="false">
             <defs>
-              {PIECES.map((p) => (
-                <marker key={p.id} id={`${uid}-${p.id}`} viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto">
-                  <path d="M1 1.2 9 5 1 8.8z" className={`eclate-pointe eclate-c-${p.id}`} />
-                </marker>
-              ))}
+              <marker id={uid} viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7">
+                <circle cx="5" cy="5" r="4" className="eclate-point" />
+              </marker>
             </defs>
-            {PIECES.map((p, i) => (
+            {ETIQUETTES.map((e, i) => (
               <path
-                key={p.id}
+                key={e.ancre}
+                className="eclate-trait"
+                data-visible={e.etapes.includes(etape) || undefined}
+                markerEnd={`url(#${uid})`}
                 ref={(el) => {
                   reperes.traits[i] = el;
                 }}
-                className={`eclate-trait eclate-c-${p.id}`}
-                data-choisi={choix === i || undefined}
-                markerEnd={`url(#${uid}-${p.id})`}
               />
             ))}
           </svg>
 
-          <div className="eclate-flux" aria-hidden="true">
+          <div className="eclate-calque" aria-hidden="true">
             {FLUX.map((f, i) => (
               <span
                 key={f.id}
                 className="eclate-puce"
+                data-visible={etape === FIN || undefined}
                 ref={(el) => {
                   reperes.flux[i] = el;
                 }}
@@ -272,77 +225,49 @@ export default function VueEclatee() {
                 {t(f.texte)}
               </span>
             ))}
-          </div>
-
-          <div className="eclate-pastilles" aria-hidden="true">
-            {PIECES.map((p, i) => (
-              <div
-                key={p.id}
-                className={`eclate-pastille eclate-c-${p.id}`}
-                data-choisi={choix === i || undefined}
+            {ETIQUETTES.map((e, i) => (
+              <span
+                key={e.ancre}
+                className="eclate-etiquette"
+                data-visible={e.etapes.includes(etape) || undefined}
                 ref={(el) => {
-                  reperes.pastilles[i] = el;
+                  reperes.etiquettes[i] = el;
                 }}
-                onClick={() => choisir(i)}
               >
-                <span className="eclate-pastille-num">{i + 1}</span>
-              </div>
+                <strong>{t(e.nom)}</strong>
+                {e.texte && <span>{t(e.texte)}</span>}
+              </span>
             ))}
           </div>
+          <p className="eclate-aide" aria-hidden="true">{defile && etape === 0 ? t(TEXTES.defile) : t(TEXTES.aide)}</p>
         </div>
 
-        <ol className="eclate-liste" aria-label={t(TEXTES.liste)}>
-          {PIECES.map((p, i) => {
-            const Icone = ICONES[p.id];
+        <ol className="eclate-etapes" role="list" aria-label={t(TEXTES.liste)}>
+          {ETAPES.map((e, i) => {
+            const Icone = ICONES[i];
             return (
-              <li
-                key={p.id}
-                className={`eclate-element eclate-c-${p.id}`}
-                data-piece={p.id}
-                ref={(el) => {
-                  etiquettes.current[i] = el;
-                }}
-              >
-                <button type="button" className="eclate-etiquette" aria-pressed={choix === i} onClick={() => choisir(i)}>
-                  <span className="eclate-num" aria-hidden="true">
-                    {i + 1}
-                  </span>
-                  <span className="eclate-ico" aria-hidden="true">
-                    <Icone size={18} strokeWidth={2} />
-                  </span>
-                  <span className="eclate-nom">{t(p.nom)}</span>
-                  <span className="eclate-role">{t(p.role)}</span>
+              <li key={e.id} className="eclate-etape" data-active={i === etape || undefined} data-faite={i < etape || undefined}>
+                <button type="button" aria-current={i === etape ? 'step' : undefined} onClick={() => aller(i)}>
+                  <Icone size={20} strokeWidth={1.9} aria-hidden="true" />
+                  <span className="eclate-nom">{t(e.nom)}</span>
                 </button>
-                <ul className="eclate-faits">
-                  {p.faits.map((f) => (
-                    <li key={f.fr}>{t(f)}</li>
-                  ))}
-                </ul>
+                <div className="eclate-detail">
+                  <div>
+                    <p className="eclate-titre" aria-hidden="true">{t(e.nom)}</p>
+                    <p>{t(e.role)}</p>
+                    {e.faits.length > 0 && (
+                      <ul role="list">
+                        {e.faits.map((f) => (
+                          <li key={f.fr}>{t(f)}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                </div>
               </li>
             );
           })}
         </ol>
-      </div>
-
-      <div className={`eclate-fiche${fiche ? ` eclate-c-${fiche.id}` : ''}`} aria-live="polite">
-        {fiche ? (
-          <>
-            <div className="eclate-fiche-tete">
-              <p className="eclate-fiche-nom">{t(fiche.nom)}</p>
-              <p className="eclate-fiche-role">{t(fiche.role)}</p>
-            </div>
-            <ul className="eclate-fiche-faits">
-              {fiche.faits.map((f) => (
-                <li key={f.fr}>{t(f)}</li>
-              ))}
-            </ul>
-            <button type="button" className="eclate-retour" onClick={() => setChoix(null)}>
-              {t(TEXTES.fermer)}
-            </button>
-          </>
-        ) : (
-          <p className="eclate-fiche-accueil">{t(TEXTES.accueil)}</p>
-        )}
       </div>
     </section>
   );

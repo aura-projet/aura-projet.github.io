@@ -8,8 +8,13 @@
 .tableau thead tr > :nth-child(2) { color: var(--accent); font-size: 1.25rem; border-radius: var(--r-3) var(--r-3) 0 0; }
 .tableau tbody tr:last-child > * { border-bottom: 0; }
 .tableau tbody tr:last-child > :nth-child(2) { border-radius: 0 0 var(--r-3) var(--r-3); }
-.case__outil { display: none; }
+.tableau__court, .legende { display: none; }
 .case__valeur { display: inline-flex; align-items: center; gap: 9px; }
+.case__cout { min-width: 20px; color: var(--c-jaune); font-weight: 600; }
+.outils { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 40px; }
+.outils dt { font-weight: 600; }
+.outils div:first-child dt { color: var(--accent); }
+.outils dd { margin-top: 4px; color: var(--ink-2); font-size: 0.9688rem; }
 .case svg { flex: none; }
 .case--oui svg { color: var(--ok); }
 .case--non svg { color: var(--bad); }
@@ -19,7 +24,6 @@
 .materiel li { display: flex; flex-direction: column; }
 .materiel__photo { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); aspect-ratio: 5 / 4; padding: 14px; border-radius: var(--r-3); background: #fff; border: 1px solid var(--line); overflow: hidden; }
 .materiel__photo img { width: 100%; height: 100%; object-fit: contain; }
-.materiel__photo--icone { place-items: center; background: color-mix(in srgb, var(--accent) 12%, var(--surface)); color: var(--accent); }
 .materiel__texte { padding: 16px 0 14px; }
 .materiel__texte p { color: var(--ink-2); margin-top: 6px; }
 .materiel__texte .materiel__prix { color: var(--c-jaune); font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -39,17 +43,28 @@
 .depots a:hover strong { text-decoration: underline; text-underline-offset: 4px; }
 .depots a:hover svg { transform: translate(2px, -2px); }
 
-@media (max-width: 1020px) { .materiel { grid-template-columns: 1fr 1fr; gap: 36px 24px; } }
+@media (max-width: 1020px) { .materiel { grid-template-columns: 1fr 1fr; gap: 36px 24px; } .outils { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 760px) {
-  /* Sur téléphone : un critère par bloc, AURA en premier, aucun défilement horizontal. */
-  .tableau, .tableau tbody { display: block; }
-  .tableau thead { display: none; }
-  .tableau tr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 20px 0; border-bottom: 1px solid var(--line); }
-  .tableau tbody tr:last-child { border-bottom: 0; }
-  .tableau tbody th { grid-column: 1 / -1; padding: 0 0 4px; border: 0; font-weight: 600; font-size: 1.125rem; }
-  .tableau tbody tr td.case, .tableau tbody tr:last-child > td.case { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-2); }
-  .tableau tbody tr td.case:nth-child(2) { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
-  .case__outil { display: block; font-size: 0.8125rem; font-weight: 500; color: var(--ink-3); }
+  /* Sur téléphone : le même tableau, avec des signes et une légende. Tout tient dans un écran. */
+  .tableau { table-layout: fixed; margin-top: 26px; }
+  .tableau th, .tableau td { padding: 0 2px; height: 58px; }
+  .tableau thead td, .tableau thead th { height: 44px; }
+  .tableau thead td { width: 35%; }
+  .tableau thead th, .tableau thead tr > :nth-child(2) { font-size: 0.75rem; line-height: 1.15; text-align: center; }
+  .tableau tbody th { padding-right: 10px; font-size: 0.9375rem; line-height: 1.25; }
+  .tableau__long, .case__mot { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* Un mot par ligne : « Wi-Fi » ne se coupe plus au trait d'union. */
+  .tableau__court { display: block; word-spacing: 100vw; }
+  .tableau td { position: relative; text-align: center; }
+  .case__valeur { justify-content: center; }
+  .case svg { width: 24px; height: 24px; }
+  .legende { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 16px; color: var(--ink-2); font-size: 0.9375rem; }
+  .legende li { display: inline-flex; align-items: center; gap: 7px; }
+  .legende .case--oui svg { color: var(--ok); }
+  .legende .case--non svg { color: var(--bad); }
+  .legende .case--partiel svg, .legende .case--cours svg { color: var(--warn); }
+  .outils { grid-template-columns: 1fr; gap: 0; margin-top: 32px; border-top: 1px solid var(--line); }
+  .outils div { padding-block: 14px; border-bottom: 1px solid var(--line); }
   .depots a { grid-template-columns: 52px minmax(0, 1fr) 24px; gap: 4px 16px; padding-block: 18px; }
   .depots__logo { grid-row: 1 / span 3; align-self: start; }
   .depots strong { grid-column: 2; }
@@ -57,6 +72,11 @@
   .depots__texte, .depots__licence { grid-column: 2 / -1; }
 }
 @media (max-width: 480px) {
-  .materiel { grid-template-columns: 1fr; }
-  .materiel__photo { aspect-ratio: 16 / 9; }
+  /* Une ligne par matériel : la photo à gauche, le texte à droite. */
+  .materiel { grid-template-columns: 1fr; gap: 0; }
+  .materiel li { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 0 16px; padding-block: 18px; border-top: 1px solid var(--line); }
+  .materiel__photo { aspect-ratio: 1; padding: 4px; align-self: start; }
+  .materiel__texte { padding: 0; }
+  .materiel__liens { grid-column: 1 / -1; margin-top: 14px; }
 }
+@media (max-width: 350px) { .tableau thead td { width: 32%; } .tableau thead th, .tableau thead tr > :nth-child(2) { font-size: 0.625rem; letter-spacing: -0.03em; } }

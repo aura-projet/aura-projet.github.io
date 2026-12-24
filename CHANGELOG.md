@@ -8,6 +8,29 @@ Rubriques : **Ajouté**, **Modifié**, **Corrigé**, **Supprimé**, **Sécurité
 
 ---
 
+## 2026-12-24 · Téléphone, cinq langues et matériel au défilement
+
+### Ajouté
+
+- Espagnol, allemand et italien, avec un drapeau et une liste pour choisir la langue. `npm run langues` vérifie qu’aucun texte ne manque.
+- Vue 3D pilotée par le défilement : descendre ouvre le Raspberry Pi, l’antenne, l’alimentation et le serveur, et nomme leurs pièces. Remonter referme tout.
+- Photos réalistes d’un switch et d’un serveur, générées par IA et signalées dans les mentions légales.
+
+### Modifié
+
+- Comparatif : un tableau court avec des signes et une légende sur téléphone, puis une phrase par outil.
+- Menu « Plus » : la barre s’agrandit, le reste de la page passe en gris et flou. Le thème et la langue n’y sont plus, ils restent en haut.
+- Sur téléphone, l’en-tête reste visible et les titres ne sont plus resserrés.
+
+### Corrigé
+
+- « Comparatif » dépassait de sa pastille dans la barre du bas, et le texte de la page se lisait derrière la barre.
+- Les écrans du dashboard laissaient un cadre vide au changement d’onglet.
+
+### Supprimé
+
+- La page Connexion et la demande de compte. `connexion.html` renvoie vers l’accueil.
+
 ## 2026-12-24 · Refonte complète, aux couleurs du dashboard
 
 ### Ajouté

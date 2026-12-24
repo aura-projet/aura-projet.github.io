@@ -1,8 +1,9 @@
 ---
 import '../styles/base.css';
 import '../styles/commun.css';
-import { Ellipsis, Languages, Moon, Sun } from 'lucide-react';
-import { etablissements, rubriques, type CleRubrique } from '../lib/site';
+import Drapeau from '../components/Drapeau.astro';
+import { Check, ChevronDown, Ellipsis, FileText, Moon, Sun } from 'lucide-react';
+import { etablissements, langues, rubriques, type CleRubrique } from '../lib/site';
 
 interface Props {
   titre: string;
@@ -16,7 +17,7 @@ interface Props {
 const { titre, titreEn, description, descriptionEn, rubrique, chemin, sansIndex = false } = Astro.props;
 const canonique = new URL(chemin, Astro.site);
 const barre = rubriques.filter((r) => ['accueil', 'projet', 'comparatif', 'idees'].includes(r.cle));
-const plus = rubriques.filter((r) => ['faq', 'equipe', 'connexion'].includes(r.cle));
+const plus = rubriques.filter((r) => ['faq', 'equipe'].includes(r.cle));
 const couleur = rubriques.find((r) => r.cle === rubrique)?.couleur ?? 'lavande';
 const courts: Record<string, [string, string]> = { projet: ['Projet', 'Project'], idees: ['Idées', 'Ideas'], comparatif: ['Comparatif', 'Compare'] };
 ---
@@ -66,9 +67,21 @@ const courts: Record<string, [string, string]> = { projet: ['Projet', 'Project']
             <Sun className="outil__soleil" size={18} aria-hidden="true" />
             <Moon className="outil__lune" size={18} aria-hidden="true" />
           </button>
-          <button class="outil outil--langue" type="button" data-action="langue" aria-label="Switch to English">
-            <span class="outil__fr">EN</span><span class="outil__en">FR</span>
-          </button>
+          <div class="langues" id="langues">
+            <button class="outil langues__bouton" type="button" id="langues-bouton" aria-expanded="false" aria-controls="langues-menu" aria-label="Langue" data-en-aria-label="Language">
+              {langues.map(({ code }) => <Drapeau code={code} />)}
+              <ChevronDown size={16} strokeWidth={2.4} aria-hidden="true" />
+            </button>
+            <ul class="langues__menu" id="langues-menu" role="list" hidden>
+              {langues.map(({ code, nom }) => (
+                <li>
+                  <button type="button" data-langue={code} lang={code} aria-pressed={code === 'fr' ? 'true' : 'false'}>
+                    <Drapeau code={code} /><span>{nom}</span><Check size={18} strokeWidth={2.6} aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </div>
     </header>
@@ -99,23 +112,21 @@ const courts: Record<string, [string, string]> = { projet: ['Projet', 'Project']
       </div>
     </footer>
 
-    <div class="voile" id="voile" hidden></div>
+    <div class="voile" id="voile"></div>
     <nav class="barre" aria-label="Navigation" id="barre">
-      <div class="barre__plus" id="barre-plus" hidden>
-        {plus.map(({ cle, href, fr, en, icone: Icone, couleur }) => (
-          <a href={href} class={`teinte-${couleur}`} aria-current={cle === rubrique ? 'page' : undefined}>
-            <Icone size={22} strokeWidth={1.9} aria-hidden="true" />
-            <span data-en={en}>{fr}</span>
+      <div class="barre__plus" id="barre-plus" inert>
+        <div class="barre__tuiles">
+          {plus.map(({ cle, href, fr, en, icone: Icone, couleur }) => (
+            <a href={href} class={`teinte-${couleur}`} aria-current={cle === rubrique ? 'page' : undefined}>
+              <Icone size={28} strokeWidth={1.8} aria-hidden="true" />
+              <span data-en={en}>{fr}</span>
+            </a>
+          ))}
+          <a href="mentions-legales.html" class="teinte-violet" aria-current={chemin === '/mentions-legales.html' ? 'page' : undefined}>
+            <FileText size={28} strokeWidth={1.8} aria-hidden="true" />
+            <span data-en="Legal notice">Mentions légales</span>
           </a>
-        ))}
-        <button type="button" data-action="theme" class="teinte-jaune">
-          <Sun size={22} strokeWidth={1.9} aria-hidden="true" />
-          <span data-theme-nom>Thème clair</span>
-        </button>
-        <button type="button" data-action="langue" class="teinte-ciel">
-          <Languages size={22} strokeWidth={1.9} aria-hidden="true" />
-          <span data-en="Français">English</span>
-        </button>
+        </div>
       </div>
       <div class="barre__rang">
         {barre.map(({ cle, href, fr, en, icone: Icone, couleur }) => (
@@ -124,7 +135,7 @@ const courts: Record<string, [string, string]> = { projet: ['Projet', 'Project']
             <span data-en={courts[cle]?.[1] ?? en}>{courts[cle]?.[0] ?? fr}</span>
           </a>
         ))}
-        <button type="button" id="barre-bouton" aria-expanded="false" aria-controls="barre-plus" class="teinte-violet" data-actif={plus.some((r) => r.cle === rubrique) ? '' : undefined}>
+        <button type="button" id="barre-bouton" aria-expanded="false" aria-controls="barre-plus" class="teinte-violet" data-actif={plus.some((r) => r.cle === rubrique) || chemin === '/mentions-legales.html' ? '' : undefined}>
           <Ellipsis size={22} strokeWidth={1.9} aria-hidden="true" />
           <span data-en="More">Plus</span>
         </button>

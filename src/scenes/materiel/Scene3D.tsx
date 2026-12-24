@@ -14,8 +14,8 @@ import {
   Vector2,
   Vector3,
 } from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { ETIQUETTES } from './contenu';
+import { construireStudio } from './studio';
 import { construireMaquette, textureHalo, type Teintes } from './modeles';
 
 export type Reperes = {
@@ -108,23 +108,23 @@ function Monde({ compact, theme, calme, actif, reperes, onPiece, onPret }: Props
   const rappels = useRef({ onPiece, onPret });
   rappels.current = { onPiece, onPret };
 
-  /* Rendu : tons neutres, ombres douces, reflets d'une pièce claire générée sur place. */
+  /* Rendu : tons neutres, ombres douces, reflets d'un studio photo généré sur place. */
   useEffect(() => {
     gl.toneMapping = NeutralToneMapping;
     gl.toneMappingExposure = 1;
     gl.setClearAlpha(0);
     const pmrem = new PMREMGenerator(gl);
-    const piece = new RoomEnvironment();
-    const env = pmrem.fromScene(piece, 0.035).texture;
+    const studio = construireStudio(theme === 'light');
+    const env = pmrem.fromScene(studio.scene, 0.02).texture;
     scene.environment = env;
-    piece.dispose();
+    studio.liberer();
     pmrem.dispose();
     invalidate();
     return () => {
       scene.environment = null;
       env.dispose();
     };
-  }, [gl, scene, invalidate]);
+  }, [gl, scene, theme, invalidate]);
 
   /* Ce qui doit tenir à l'écran à chaque étape, calculé une fois. */
   useEffect(() => {
@@ -237,7 +237,7 @@ function Monde({ compact, theme, calme, actif, reperes, onPiece, onPret }: Props
     // Les noms des couches utilisent la police du site : on les redessine quand elle est prête.
     let vivant = true;
     document.fonts?.ready.then(() => vivant && appliquer());
-    scene.environmentIntensity = theme === 'light' ? 0.5 : 0.45;
+    scene.environmentIntensity = theme === 'light' ? 0.62 : 0.8;
     return () => {
       vivant = false;
     };
@@ -440,7 +440,7 @@ function Monde({ compact, theme, calme, actif, reperes, onPiece, onPret }: Props
       </directionalLight>
       <directionalLight position={[3.5, 2.5, -2]} intensity={0.3} />
       {/* Appoint violet, discret, venu de l'arrière. */}
-      <directionalLight ref={appoint} position={[4, 1.6, -3.5]} intensity={clair ? 0.5 : 0.9} />
+      <directionalLight ref={appoint} position={[4, 1.6, -3.5]} intensity={clair ? 0.5 : 0.55} />
       <mesh rotation-x={-Math.PI / 2} position-y={-0.002} renderOrder={-2} visible={!clair}>
         <planeGeometry args={[11, 11]} />
         <meshBasicMaterial map={halo} transparent opacity={0.075} depthWrite={false} toneMapped={false} />

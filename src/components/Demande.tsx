@@ -116,7 +116,7 @@ export default function Demande() {
     setEchec(false);
     setEtat({ texte: t.attente, ton: 'neutre' });
     const arret = new AbortController();
-    const minuteur = setTimeout(() => arret.abort(), 20000);
+    const minuteur = setTimeout(() => arret.abort(), 60000);
     try {
       const r = await fetch(adresseEnvoi, { method: 'POST', body: donnees, headers: { Accept: 'application/json' }, signal: arret.signal, credentials: 'omit', redirect: 'error', referrerPolicy: 'origin' });
       // FormSubmit répond 200 même quand il refuse : seul « success » compte.

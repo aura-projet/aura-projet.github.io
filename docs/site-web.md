@@ -29,7 +29,7 @@ boutons, mêmes couleurs d’icônes. Les règles sont dans [`DESIGN.md`](../DES
 
 | Page | Rôle |
 |---|---|
-| `index.html` | Accueil, écrans du dashboard, vue éclatée du matériel, technologies |
+| `index.html` | Accueil, parcours d’une alerte en trois photos animées, démonstration du dashboard, vue éclatée du matériel, technologies |
 | `le-projet.html` | Une alerte minute par minute, quatre situations détectées, services de chaque machine et carte de 32 Go |
 | `comparatif.html`, `faq.html`, `equipe.html` | Comparatif, questions fréquentes et équipe |
 | `securite.html` | Données, systèmes, réseau et pare-feu, disponibilité, avec ce qui est en place, en cours ou prévu |
@@ -67,7 +67,6 @@ site/assets/
 ├── data/langues/                espagnol, allemand, italien
 ├── js/                          thème, langue et menus
 ├── img/photos/                  photos d’ambiance générées par IA
-├── img/console/                 captures du dashboard en mode simulé
 ├── img/materiel/, tech/, brand/ matériel réel, technologies, logos
 └── qr/                          QR codes générés : ne pas modifier à la main
 tools/verifier_langues.mjs       vérifie que rien ne manque dans les langues
@@ -186,7 +185,11 @@ visiteur ne s’ouvre jamais.
 **Activation, une seule fois** : au premier envoi, FormSubmit écrit à la boîte
 support avec un lien de confirmation. Tant que personne n’a cliqué dessus,
 aucune demande n’est transmise et le site affiche un échec. FormSubmit ne
-demande pas de compte.
+demande pas de compte. État au 24/12/2026 : le mail d’activation est parti vers
+la boîte support, il reste à cliquer sur « Activate Form ».
+
+FormSubmit est lent : 43 secondes mesurées pour une réponse. Le formulaire
+attend donc jusqu’à une minute avant de proposer de copier le texte.
 
 Le visiteur donne son accord avant l’envoi, un champ piège et un petit calcul
 écartent les robots. Le site n’affiche « envoyé » que si FormSubmit le

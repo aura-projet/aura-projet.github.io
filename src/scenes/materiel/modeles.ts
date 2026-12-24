@@ -24,7 +24,7 @@ import {
   Matrix4,
   Mesh,
   MeshBasicMaterial,
-  MeshStandardMaterial,
+  MeshPhysicalMaterial,
   Object3D,
   Path,
   PlaneGeometry,
@@ -38,6 +38,7 @@ import {
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { COUCHES_VM } from './contenu';
+import { donnerRelief } from './matieres';
 
 export const ECHELLE = 0.01;
 
@@ -316,8 +317,8 @@ export function construireMaquette(): Maquette {
   const mats = new Set<Material>();
   const textures = new Set<Texture>();
 
-  const mat = (couleur: string, rugosite: number, metal = 0, autres: Partial<MeshStandardMaterial> = {}) => {
-    const m = new MeshStandardMaterial({ color: couleur, roughness: rugosite, metalness: metal });
+  const mat = (couleur: string, rugosite: number, metal = 0, autres: Partial<MeshPhysicalMaterial> = {}) => {
+    const m = new MeshPhysicalMaterial({ color: couleur, roughness: rugosite, metalness: metal });
     Object.assign(m, autres);
     mats.add(m);
     return m;
@@ -328,17 +329,17 @@ export function construireMaquette(): Maquette {
   textures.add(circuitPi).add(circuitNu);
 
   const M = {
-    circuitPi: mat('#ffffff', 0.62, 0.05, { map: circuitPi }),
-    circuitAlfa: mat('#9fd0ff', 0.62, 0.05, { map: circuitNu }),
+    circuitPi: mat('#ffffff', 0.46, 0.05, { map: circuitPi, clearcoat: 0.55, clearcoatRoughness: 0.28 }),
+    circuitAlfa: mat('#9fd0ff', 0.46, 0.05, { map: circuitNu, clearcoat: 0.55, clearcoatRoughness: 0.28 }),
     circuitServeur: mat('#7a93c4', 0.7, 0.05, { map: circuitNu }),
     tranche: mat('#1a6b43', 0.7),
-    argent: mat('#cfd2d8', 0.34, 0.92),
-    alu: mat('#b6bac3', 0.5, 0.75),
-    noir: mat('#1b1c21', 0.55, 0.05),
+    argent: mat('#c9ccd2', 0.27, 1),
+    alu: mat('#b6bac3', 0.36, 0.95),
+    noir: mat('#141518', 0.5, 0),
     sombre: mat('#0c0d10', 0.8),
     grisMoyen: mat('#6a6f7c', 0.6, 0.1),
     creme: mat('#e7e1d2', 0.7),
-    or: mat('#d9b560', 0.38, 0.85),
+    or: mat('#dcb25a', 0.24, 1),
     beige: mat('#c9a878', 0.6),
     vert: mat('#7fd6a0', 0.5),
     ambre: mat('#e3c765', 0.5),
@@ -346,15 +347,25 @@ export function construireMaquette(): Maquette {
     antenne: mat('#2b2d34', 0.5, 0.1),
     cableClair: mat('#b4b9c5', 0.6),
     translucide: mat('#e9ecf2', 0.35, 0, { transparent: true, opacity: 0.72 }),
-    boitier: mat('#e2dfd7', 0.78),
-    alfa: mat('#5aa98c', 0.4, 0.25),
+    boitier: mat('#dcd9d0', 0.62),
+    alfa: mat('#6fae92', 0.36, 0.3, { clearcoat: 0.8, clearcoatRoughness: 0.16 }),
     alfaJoint: mat('#1d2422', 0.7),
-    alim: mat('#25272c', 0.48, 0.05),
-    chassis: mat('#4a4f5c', 0.58, 0.35),
-    facade: mat('#24262d', 0.6, 0.2),
+    alim: mat('#1d1f23', 0.44, 0),
+    chassis: mat('#565a66', 0.46, 0.6),
+    facade: mat('#2b2d35', 0.5, 0.3),
     baie: mat('#3b3f4a', 0.5, 0.4),
     vm: mat('#a8b4ff', 0.5, 0, { transparent: true, opacity: 0.34, depthWrite: false, side: DoubleSide }),
   };
+  donnerRelief(M.boitier, 'couches');
+  donnerRelief(M.alim, 'grain', 1.6);
+  donnerRelief(M.antenne, 'grain', 0.8);
+  donnerRelief(M.cable, 'grain', 0.7);
+  donnerRelief(M.alfa, 'grain', 0.22);
+  donnerRelief(M.noir, 'grain', 0.7);
+  donnerRelief(M.chassis, 'grain', 0.5);
+  donnerRelief(M.facade, 'grain', 0.9);
+  donnerRelief(M.alu, 'brosse');
+  donnerRelief(M.argent, 'brosse', 0.45);
   const traitVm = new LineBasicMaterial({ color: '#a8b4ff' });
   const tiretVm = new LineDashedMaterial({ color: '#a8b4ff', dashSize: 0.1, gapSize: 0.08, transparent: true, opacity: 0.85 });
   mats.add(traitVm).add(tiretVm);
@@ -391,6 +402,27 @@ export function construireMaquette(): Maquette {
   const tube = (points: number[][], rayon: number, m: Material, parent: Object3D) => {
     const courbe = new CatmullRomCurve3(points.map((p) => new Vector3(p[0], p[1], p[2])), false, 'centripetal');
     return maille(new TubeGeometry(courbe, 56, rayon, 8, false), m, parent);
+  };
+
+  /** Marquage sérigraphié, posé à plat sur une pièce. */
+  const marquage = (lignes: string[], l: number, p: number, encre: string, parent: Object3D, x: number, y: number, z: number, gras = 600) => {
+    const [c, g] = toile(Math.round(l * 24), Math.round(p * 24));
+    g.fillStyle = encre;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    const pas = c.height / lignes.length;
+    lignes.forEach((texte, i) => {
+      let corps = pas * 0.8;
+      g.font = `${gras} ${corps}px "Instrument Sans", Arial, sans-serif`;
+      corps *= Math.min(1, (c.width * 0.96) / g.measureText(texte).width);
+      g.font = `${gras} ${corps}px "Instrument Sans", Arial, sans-serif`;
+      g.fillText(texte, c.width / 2, pas * (i + 0.53));
+    });
+    const t = new CanvasTexture(c);
+    t.colorSpace = SRGBColorSpace;
+    t.anisotropy = 8;
+    textures.add(t);
+    return maille(new PlaneGeometry(l, p).rotateX(-PI / 2), mat('#ffffff', 0.55, 0, { map: t, transparent: true, depthWrite: false }), parent, x, y, z, false);
   };
 
   const cylindreX = (r: number, l: number, seg = 20) => new CylinderGeometry(r, r, l, seg).rotateZ(PI / 2);
@@ -444,6 +476,7 @@ export function construireMaquette(): Maquette {
     maille(boite(12, 1.7, 10, 0.5), M.argent, carte, -29, 0.85, -12.5);
     maille(boite(9, 1, 9, 0.25), M.noir, carte, 14.5, 0.5, 4);
     maille(boite(5, 0.9, 5, 0.2), M.noir, carte, -30, 0.45, 14);
+    marquage(['LAN7515', 'USB / ETH'], 7.4, 3.6, 'rgba(214,218,226,0.72)', carte, 14.5, 1.02, 4);
     maille(boite(4.2, 2.4, 4.2, 0.5), M.grisMoyen, carte, -22.5, 1.2, 19);
 
     // HDMI, micro-USB d'alimentation, prise audio.
@@ -501,6 +534,7 @@ export function construireMaquette(): Maquette {
   const soc = piece(groupe(carte, -13.5, 0, 2), 0, 0, 15, 0);
   maille(boite(14, 0.8, 14, 0.2), M.noir, soc, 0, 0.4, 0);
   maille(boite(12.2, 1.3, 12.2, 0.9), M.argent, soc, 0, 1.4, 0);
+  marquage(['BROADCOM', 'BCM2837B0'], 9.6, 4.4, 'rgba(48,50,58,0.85)', soc, 0, 2.07, 0);
 
   // Bloc USB et Ethernet.
   const prises = piece(groupe(carte, 0, 0, 0), 0, 0, 24, 0);
@@ -521,6 +555,7 @@ export function construireMaquette(): Maquette {
   const sd = piece(groupe(carte, -37.5, -2.15, 0), 0, -24, 0, 0);
   maille(boite(15, 1, 11, 0.4), M.noir, sd);
   maille(pave(8.5, 0.12, 8, 0, 0, 0), M.creme, sd, -2, 0.52, 0, false);
+  marquage(['32 GB'], 7.4, 3.2, 'rgba(28,30,36,0.9)', sd, -2, 0.6, 0, 700);
 
   // Couvercle : plateau à fentes, bandeau haut, puis montants entre les ouvertures.
   const couvercle = piece(groupe(pi, 0, 0, 0), 0, 0, 112, 0);
@@ -590,6 +625,7 @@ export function construireMaquette(): Maquette {
     uvDessus(g, 85, 56);
     maille(g, [M.circuitAlfa, M.tranche], circuitAlfa);
     maille(boite(8, 1, 8, 0.2), M.noir, circuitAlfa, -6, 1.7, 2);
+    marquage(['RALINK', 'RT3070'], 6.6, 4, 'rgba(214,218,226,0.78)', circuitAlfa, -6, 2.23, 2);
     maille(boite(17, 2.2, 15, 0.5), M.argent, circuitAlfa, 20, 2.3, -3);
     maille(boite(5, 0.9, 3.4, 0.2), M.argent, circuitAlfa, -6, 1.65, -12);
     maille(boite(4, 1, 4, 0.2), M.noir, circuitAlfa, -22, 1.7, -6);
@@ -600,7 +636,7 @@ export function construireMaquette(): Maquette {
 
   const capotAlfa = piece(groupe(alfa, 0, 9.4, 0), 1, 0, 68, 0);
   maille(plaque(contourAlfa(1), 9, 3, 14), M.alfa, capotAlfa);
-  maille(plaque(formeArrondie(30, 15, 4), 0.5, 0, 8), M.alfaJoint, capotAlfa, 6, 8.7, 0, false);
+  marquage(['AWUS036NH', '802.11 b/g/n  2.4 GHz'], 38, 13, 'rgba(18,30,26,0.86)', capotAlfa, 8, 9.03, 0, 700);
   maille(new CylinderGeometry(1.2, 1.2, 0.5, 12), M.vert, capotAlfa, -22, 8.75, -5, false);
   maille(new CylinderGeometry(1.2, 1.2, 0.5, 12), M.creme, capotAlfa, -22, 8.75, 5, false);
 
@@ -655,6 +691,7 @@ export function construireMaquette(): Maquette {
     maille(boite(9, 7, 3, 0.4), M.beige, bloc, -8, 21.5, -10);
     coqueAlim = piece(groupe(bloc, 0, 18, 0), 2, 0, 44, 0);
     maille(boite(50, 18, 40, 5, 4), M.alim, coqueAlim, 0, 9, 0);
+    marquage(['5 V'], 16, 8, 'rgba(186,190,200,0.6)', coqueAlim, 4, 18.03, 0);
     maille(new CylinderGeometry(14.5, 15.5, 3.2, 32).rotateZ(PI / 2), M.alim, bloc, -26, 18, 0);
     for (const z of [-9.5, 9.5]) {
       maille(cylindreX(2, 19, 14), M.argent, bloc, -36, 18, z);
@@ -732,7 +769,7 @@ export function construireMaquette(): Maquette {
     ailettes.castShadow = true;
     const gBarrette = new BoxGeometry(1.6, 17, 62);
     geos.add(gBarrette);
-    const barrettes = new InstancedMesh(gBarrette, M.vert, 6);
+    const barrettes = new InstancedMesh(gBarrette, M.tranche, 6);
     for (let i = 0; i < 6; i++) barrettes.setMatrixAt(i, m4.makeTranslation((i < 3 ? -37 : 13) + (i % 3) * 4.4, 13.4, -18));
     barrettes.castShadow = true;
     const gVentilo = boite(32, 34, 11, 2);
@@ -886,9 +923,9 @@ export function construireMaquette(): Maquette {
     M.vm.color.set(t.accent).lerp(blanc, t.clair ? 0.25 : 0);
     M.vm.opacity = t.clair ? 0.36 : 0.26;
     // Plastiques noirs : un peu relevés sur fond sombre pour rester lisibles.
-    M.alim.color.set(t.clair ? '#222428' : '#3a3d45');
-    M.cable.color.set(t.clair ? '#26282e' : '#555a67');
-    M.antenne.color.set(t.clair ? '#202227' : '#454953');
+    M.alim.color.set(t.clair ? '#1d1f23' : '#2a2c33');
+    M.cable.color.set(t.clair ? '#222429' : '#3a3e48');
+    M.antenne.color.set(t.clair ? '#1b1d21' : '#2c2f36');
     traitVm.color.set(t.accent);
     tiretVm.color.set(t.accent);
     for (let i = 0; i < toilesVm.length; i++) {

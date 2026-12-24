@@ -13,11 +13,11 @@
 }
 
 /* La page défile derrière lui : c'est ce qui ouvre et referme le matériel. */
-@media (prefers-reduced-motion: no-preference) and (min-height: 480px) and (scripting: enabled) {
-  .eclate:not(.eclate--texte)::after { content: ''; display: block; height: calc(5 * 62svh); }
+@media (min-height: 420px) and (scripting: enabled) {
+  .eclate:not(.eclate--texte)::after { content: ''; display: block; height: calc(5 * max(62svh, 380px)); }
   .eclate:not(.eclate--texte) .eclate-scene { position: sticky; top: var(--tete); }
 }
-@media (max-height: 479px) { .eclate-scene { height: auto; } .eclate-vue { height: 320px; } }
+@media (max-height: 419px) { .eclate-scene { height: auto; } .eclate-vue { height: 320px; } }
 
 /* ---------- Scène ---------- */
 .eclate-vue { position: relative; min-width: 0; min-height: 0; overflow-x: clip; }
@@ -84,6 +84,15 @@
   .eclate-detail > div { min-height: 0; overflow: hidden; }
   .eclate-detail > div > :last-child { padding-bottom: 16px; }
   .eclate-etape[data-active] .eclate-detail { grid-template-rows: 1fr; transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease; }
+}
+
+/* Portable à l'affichage agrandi : la fenêtre est basse, la liste se resserre pour tenir en entier. */
+@media (max-height: 640px) {
+  @container eclate (min-width: 820px) {
+    .eclate-etape button { min-height: 44px; }
+    .eclate-detail { font-size: 0.9375rem; line-height: 1.42; }
+    .eclate-detail > div > :last-child { padding-bottom: 8px; }
+  }
 }
 
 /* ---------- Sans WebGL ou sans script : une liste, tout le texte visible ---------- */

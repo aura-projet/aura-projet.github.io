@@ -8,6 +8,26 @@ Rubriques : **Ajouté**, **Modifié**, **Corrigé**, **Supprimé**, **Sécurité
 
 ---
 
+## 2026-12-24 · Démonstration à essayer, photos animées et 3D plus réaliste
+
+### Ajouté
+
+- Démonstration du tableau de bord, à la place des captures. Le visiteur ouvre un appareil, traite une alerte, branche un inconnu ou change la limite de température. Elle a sa propre mise en page sur téléphone. Le code a été écrit pour la vitrine, rien ne vient du vrai dashboard, et les données sont inventées.
+- « Comment AURA repère un intrus » : trois photos animées, du Wi-Fi capté à l’alerte sur le téléphone.
+
+### Modifié
+
+- Vue 3D : reflets de studio, grain du plastique, couches d’impression du boîtier, métal brossé et marquages sur les puces.
+
+### Corrigé
+
+- Le démontage 3D ne suivait pas le défilement quand le système réduit les animations. Il change maintenant d’étape en fondu. La liste des étapes tient aussi dans une fenêtre basse.
+- Le formulaire abandonnait après 20 secondes, alors que FormSubmit peut en mettre plus de 40. Il attend une minute.
+
+### Supprimé
+
+- Captures du dashboard et leurs onglets.
+
 ## 2026-12-24 · Sécurité, demandes en direct et exemples plus clairs
 
 ### Ajouté

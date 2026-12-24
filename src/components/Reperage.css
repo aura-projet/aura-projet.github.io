@@ -37,7 +37,7 @@
   .repere--inconnu .repere__carte { top: calc(100% + 54px); }
 }
 /* Petits téléphones : la place à gauche de la sonde ne suffit que pour le nom, sans l'icône. */
-@media (max-width: 380px) {
+@media (max-width: 420px) {
   .repere--sonde .repere__carte { padding-inline: 9px; font-size: 0.875rem; right: calc(100% + 8px); }
   .repere--sonde .repere__carte svg { display: none; }
   .repere--sonde .repere__fil { left: -8px; width: 8px; }

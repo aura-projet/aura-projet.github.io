@@ -50,9 +50,15 @@ contenu utile avant l'image. `--barre-bas` et `--tete` réservent la place.
 
 Un tableau reste un tableau sur téléphone : colonnes courtes, un signe par case, une légende dessous.
 
-Les écrans du dashboard sont des captures d'ordinateur (`img/console/`), avec un petit réseau fictif de marques connues.
-Sur téléphone, la capture garde une taille lisible et se déplace au doigt dans son cadre ; « Ouvrir en grand » montre
-l'image entière. Les étiquettes ont une largeur `max-content` et leurs icônes ne rétrécissent pas : sans cela, le texte
+## Démonstration du tableau de bord
+
+`Demo.tsx` imite le dashboard sans en reprendre une ligne : le dépôt est public, le vrai code ne l'est pas. Elle reste
+volontairement limitée (plan, appareils, deux alertes, température) et ne fait aucun appel réseau. Noms, mesures et ports
+sont inventés, les adresses viennent de la plage d'exemple 192.0.2.0/24. Sur ordinateur, menu à gauche, liste et plan côte à
+côte. Sous 860 px, un écran à la fois et le menu en bas, comme dans l'application. Chaque appareil a donc deux positions
+sur le plan : `large` et `etroit`. La CSP refuse les attributs `style` dans le HTML : une position se pose par script.
+
+Les étiquettes ont une largeur `max-content` et leurs icônes ne rétrécissent pas : sans cela, le texte
 sort du cadre sur Safari.
 
 ## Mouvement
@@ -61,13 +67,20 @@ La frise « La même alerte, minute par minute » (`Frise.tsx`) avance avec le d
 Chaque étape montre une petite scène à côté de son explication. Si les animations sont réduites ou sans JavaScript, tout
 est affiché d'emblée. Même règle pour les quatre portes de la page Sécurité.
 
+`Parcours.tsx` anime de vraies photos : ondes, signal dans le câble, voyants, notification. Les tracés SVG sont calés sur
+les photos (repère de 1100 × 824), donc une photo changée demande de nouvelles coordonnées. Les textes restent en HTML. Une
+scène ne joue qu'à l'écran ; animations réduites, elle montre son état final.
+
 ## 3D
 
 Une seule scène, la vue éclatée du matériel (`src/scenes/materiel/`), avec three.js et React Three Fiber. Couleurs réelles
 des objets, violet pour les flèches et les calques de la VM. Le défilement la pilote : en descendant, chaque élément
 s'ouvre et ses pièces sont nommées ; en remontant, tout se referme. Les étapes sont aussi des boutons. Elle se charge à l'approche de l'écran. Sans WebGL ou sans
-JavaScript, la liste HTML donne le même contenu. Si les animations sont réduites ou si l'écran est trop bas, les
-boutons changent d'étape sans défilement.
+JavaScript, la liste HTML donne le même contenu. Si les animations sont réduites, le défilement change d'étape
+en fondu, sans mouvement. Sous 420 px de haut, seuls les boutons changent d'étape.
+
+Le réalisme vient de trois fichiers : `modeles.ts` (formes, matières, marquages), `matieres.ts` (relief fin calculé dans le
+shader, en millimètres) et `studio.ts` (boîtes à lumière pour les reflets). Le violet ne touche jamais les objets réels.
 
 ## Textes
 

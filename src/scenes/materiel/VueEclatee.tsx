@@ -16,7 +16,7 @@ const ICONES = [Box, Cpu, Wifi, Plug, Server, Boxes];
 const FIN = ETAPES.length - 1;
 /** Mêmes seuils que dans VueEclatee.css. */
 const LARGEUR_LARGE = 820;
-const DEFILE = '(prefers-reduced-motion: no-preference) and (min-height: 480px)';
+const DEFILE = '(min-height: 420px)';
 
 class Garde extends Component<{ onErreur: () => void; children: ReactNode }, { casse: boolean }> {
   state = { casse: false };
@@ -60,6 +60,7 @@ export default function VueEclatee() {
 
   const racine = useRef<HTMLElement>(null);
   const scene = useRef<HTMLDivElement>(null);
+  const toile = useRef<HTMLDivElement>(null);
   const reperes = useRef<Reperes>({ etiquettes: [], traits: [], flux: [], fleches: [], avance: 0, redessiner: () => {} }).current;
 
   /* Préférences du visiteur et capacités du navigateur. */
@@ -125,9 +126,12 @@ export default function VueEclatee() {
     const suivre = () => {
       const m = mesurer();
       if (!m || m.course < 10) return;
-      const p = Math.min(Math.max((window.scrollY - m.depart) / m.course, 0), 1) * FIN;
+      const libre = Math.min(Math.max((window.scrollY - m.depart) / m.course, 0), 1) * FIN;
+      // Animations réduites : le défilement change d'étape d'un coup, avec un simple fondu.
+      const p = calme ? Math.round(libre) : libre;
       if (Math.abs(p - reperes.avance) < 0.0005) return;
       reperes.avance = p;
+      if (calme) toile.current?.animate([{ opacity: 0.15 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' });
       setEtape(Math.round(p));
       reperes.redessiner();
     };
@@ -138,20 +142,20 @@ export default function VueEclatee() {
       window.removeEventListener('scroll', suivre);
       window.removeEventListener('resize', suivre);
     };
-  }, [defile, sans3d, mesurer, reperes]);
+  }, [defile, calme, sans3d, mesurer, reperes]);
 
   const aller = useCallback(
     (i: number) => {
       const m = defile ? mesurer() : null;
       if (m) {
-        window.scrollTo({ top: m.depart + (m.course * i) / FIN, behavior: 'smooth' });
+        window.scrollTo({ top: m.depart + (m.course * i) / FIN, behavior: calme ? 'instant' : 'smooth' });
         return;
       }
       reperes.avance = i;
       setEtape(i);
       reperes.redessiner();
     },
-    [defile, mesurer, reperes],
+    [defile, calme, mesurer, reperes],
   );
   const versPiece = useCallback((i: number) => aller(i + 1), [aller]);
   const estPret = useCallback(() => setPret(true), []);
@@ -166,7 +170,7 @@ export default function VueEclatee() {
     <section ref={racine} className={`eclate${sans3d ? ' eclate--texte' : ''}${pret ? ' eclate--pret' : ''}`} data-i18n-managed data-etape={etape}>
       <div className="eclate-scene" ref={scene}>
         <div className="eclate-vue">
-          <div className="eclate-toile" aria-hidden="true">
+          <div className="eclate-toile" ref={toile} aria-hidden="true">
             {proche && !sans3d && (
               <Garde onErreur={panne}>
                 <Suspense fallback={null}>

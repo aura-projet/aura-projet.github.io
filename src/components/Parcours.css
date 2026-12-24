@@ -1,0 +1,74 @@
+/* Trois photos animées. Tout est arrêté hors écran ; sans animation, chaque scène montre son état final. */
+.parcours { display: grid; gap: clamp(56px, 8vw, 112px); }
+.parcours li { display: grid; grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr); align-items: center; gap: clamp(28px, 5vw, 80px); }
+.parcours li:nth-child(even) .parcours__scene { order: -1; }
+.parcours li:nth-child(even) { grid-template-columns: minmax(0, 1fr) minmax(0, 0.62fr); }
+.parcours__rang { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; color: var(--teinte); font-size: 1.375rem; font-weight: 600; line-height: 1; }
+.parcours h3 { font-size: clamp(1.6rem, 1.2rem + 1.3vw, 2.25rem); font-stretch: 90%; letter-spacing: -0.016em; line-height: 1.12; }
+.parcours h3 + p { margin-top: 14px; color: var(--ink-2); font-size: 1.125rem; }
+
+.parcours__scene { position: relative; overflow: hidden; border-radius: var(--r-3); background: #0d0f14; aspect-ratio: 1100 / 824; }
+.parcours__camera { position: absolute; inset: 0; animation: parcours-camera 11s ease-in-out infinite alternate; }
+.parcours__camera img, .parcours__camera svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.parcours__camera svg { --vif: #6fd8cf; overflow: visible; }
+.parcours [data-cle='trouver'] svg, .parcours [data-cle='prevenir'] svg, .parcours li[data-cle='trouver'] svg, .parcours li[data-cle='prevenir'] svg { --vif: #ffb07c; }
+
+.parcours__camera svg * { vector-effect: non-scaling-stroke; }
+.parcours__onde { fill: none; stroke: var(--vif); stroke-width: 1.5; transform-box: fill-box; transform-origin: center; opacity: 0; animation: parcours-onde 4.8s linear infinite; }
+.parcours__onde--1 { animation-delay: -1.2s; }
+.parcours__onde--2 { animation-delay: -2.4s; }
+.parcours__onde--3 { animation-delay: -3.6s; }
+.parcours__trace { fill: none; stroke: var(--vif); stroke-width: 2; stroke-linecap: round; opacity: 0.32; }
+.parcours__signal { fill: none; stroke: #fff; stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 9 200; stroke-dashoffset: 9; filter: drop-shadow(0 0 5px var(--vif)); animation: parcours-signal 2.4s cubic-bezier(0.45, 0, 0.4, 1) infinite; }
+.parcours__voyant { fill: #b9f45a; mix-blend-mode: screen; filter: blur(5px); opacity: 0.25; animation: parcours-voyant 1.3s steps(2, jump-none) infinite; }
+.parcours__voyant--1 { animation-duration: 0.9s; animation-delay: -0.4s; }
+.parcours__voyant--2 { animation-duration: 1.7s; animation-delay: -0.8s; }
+.parcours__voyant--3 { animation-duration: 2.3s; animation-delay: -1.1s; }
+.parcours__contact { fill: none; stroke: var(--vif); stroke-width: 2.5; transform-box: fill-box; transform-origin: center; animation: parcours-contact 2.4s ease-out infinite; }
+.parcours__ecran { fill: #11141c; stroke: #11141c; stroke-width: 5; stroke-linejoin: round; }
+.parcours__notif polygon { fill: #eceaf4; stroke: #eceaf4; stroke-width: 4; stroke-linejoin: round; }
+.parcours__notif [data-icone] { fill: #d2455a; stroke: #d2455a; stroke-width: 2; }
+.parcours__notif [data-titre] { fill: #23232e; stroke: #23232e; stroke-width: 1; }
+.parcours__notif [data-ligne] { fill: #8b8a9b; stroke: none; }
+.parcours__notif { animation: parcours-notif 5s cubic-bezier(0.2, 0.7, 0.2, 1) infinite; }
+.parcours__contour { fill: none; stroke: #ff9f9f; stroke-width: 2.5; stroke-linejoin: round; animation: parcours-contour 5s ease-out infinite; }
+
+/* Le repère reste en HTML : il se lit et se traduit. */
+.parcours__repere { position: absolute; display: grid; max-width: calc(100% - 32px); padding: 10px 16px; border: 1px solid color-mix(in srgb, var(--vif-repere, #ffb07c) 60%, #303646); border-radius: var(--r-2); background: #1a1e27; color: #f1f2f6; line-height: 1.35; }
+.parcours__repere strong { font-weight: 600; }
+.parcours__repere span { color: #c3c7d2; font-size: 0.9375rem; }
+[data-cle='ecouter'] .parcours__repere { --vif-repere: #6fd8cf; top: 12%; right: 5%; }
+[data-cle='trouver'] .parcours__repere { top: 9%; left: 34%; }
+[data-cle='prevenir'] .parcours__repere { --vif-repere: #ff9f9f; right: 5%; bottom: 9%; animation: parcours-repere 5s cubic-bezier(0.2, 0.7, 0.2, 1) infinite; }
+
+/* Hors écran, tout s'arrête. */
+.parcours li:not([data-joue]) :is(.parcours__camera, .parcours__camera svg *, .parcours__repere) { animation-play-state: paused; }
+
+@keyframes parcours-camera { from { transform: scale(1.01); } to { transform: scale(1.08) translate(-1%, -0.8%); } }
+@keyframes parcours-onde { 0% { transform: scale(0.08); opacity: 0; } 14% { opacity: 0.85; } 100% { transform: scale(1); opacity: 0; } }
+@keyframes parcours-signal { 0% { stroke-dashoffset: 9; } 72%, 100% { stroke-dashoffset: -101; } }
+@keyframes parcours-voyant { from { opacity: 0.1; } to { opacity: 0.95; } }
+@keyframes parcours-contact { 0%, 62% { transform: scale(0.25); opacity: 0; } 70% { opacity: 1; } 100% { transform: scale(1.25); opacity: 0; } }
+@keyframes parcours-notif { 0%, 12% { opacity: 0; transform: translate(-16px, -14px); } 20%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@keyframes parcours-contour { 0%, 14% { opacity: 0; } 20% { opacity: 1; } 34% { opacity: 0.25; } 42% { opacity: 1; } 60%, 100% { opacity: 0; } }
+@keyframes parcours-repere { 0%, 18% { opacity: 0; transform: translateY(14px); } 28%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+
+@media (max-width: 860px) {
+  .parcours li, .parcours li:nth-child(even) { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .parcours__scene { order: -1; margin-inline: calc(-1 * var(--bord)); border-radius: 0; }
+  .parcours__rang { margin-bottom: 10px; }
+  .parcours h3 { font-stretch: 100%; }
+  .parcours__repere { padding: 8px 12px; font-size: 0.9375rem; }
+  .parcours__repere span { font-size: 0.875rem; }
+  [data-cle='trouver'] .parcours__repere { left: 26%; top: 6%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .parcours__camera, .parcours__camera svg *, .parcours__repere { animation: none !important; }
+  .parcours__onde { opacity: 0.6; }
+  .parcours__onde--0 { transform: scale(0.22); }
+  .parcours__onde--1 { transform: scale(0.42); opacity: 0.45; }
+  .parcours__onde--2 { transform: scale(0.64); opacity: 0.3; }
+  .parcours__onde--3 { transform: scale(0.88); opacity: 0.16; }
+  .parcours__signal { stroke-dashoffset: -52; }
+  .parcours__voyant { opacity: 0.7; }
+}

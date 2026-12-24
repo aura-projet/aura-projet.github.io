@@ -3,7 +3,8 @@ import Page from '../layouts/Page.astro';
 import '../styles/accueil.css';
 import Reperage from '../components/Reperage';
 import VueEclatee from '../scenes/materiel/VueEclatee';
-import Ecrans from '../components/Ecrans';
+import Demo from '../components/Demo';
+import Parcours from '../components/Parcours';
 import { ArrowRight, Cpu } from 'lucide-react';
 
 const briques = [
@@ -35,20 +36,30 @@ const briques = [
       <h1 id="titre" data-en="See what connects to your network">Voyez ce qui se branche chez vous</h1>
       <p class="chapo" data-en="AURA watches a small business’s wired network and the 2.4&nbsp;GHz Wi-Fi around it. When an unknown device shows up, you get an alert.">AURA surveille le réseau filaire d’une petite entreprise et le Wi-Fi 2,4&nbsp;GHz autour. Un appareil inconnu arrive, vous recevez une alerte.</p>
       <div class="actions">
-        <a class="btn btn--fort" href="le-projet.html"><span data-en="See how it works">Voir comment ça marche</span><ArrowRight size={18} aria-hidden="true" /></a>
+        <a class="btn btn--fort" href="#fonctionnement"><span data-en="See how it works">Voir comment ça marche</span><ArrowRight size={18} aria-hidden="true" /></a>
         <a class="btn" href="#materiel"><Cpu size={18} aria-hidden="true" /><span data-en="Take the probe apart">Démonter la sonde</span></a>
       </div>
     </div>
   </section>
   </div>
 
+  <section class="bande" id="fonctionnement" aria-labelledby="titre-fonctionnement">
+    <div class="cadre">
+      <div class="tete-section">
+        <h2 id="titre-fonctionnement" data-en="How AURA spots an intruder">Comment AURA repère un intrus</h2>
+      </div>
+      <Parcours client:visible={{ rootMargin: '400px' }} />
+      <p class="suite-materiel"><a class="lien" href="le-projet.html" data-en="The same alert, minute by minute">La même alerte, minute par minute</a></p>
+    </div>
+  </section>
+
   <section class="bande bande--fond" id="console" aria-labelledby="titre-console">
     <div class="cadre">
       <div class="tete-section">
         <h2 id="titre-console" data-en="The AURA dashboard">Le tableau de bord AURA</h2>
-        <p class="chapo" data-en="Five screens from the real interface, in demonstration mode with simulated data.">Cinq écrans de la vraie interface, en mode démonstration avec des données simulées.</p>
+        <p class="chapo" data-en="A simplified version to try right here. Open a device, handle an alert, plug in a stranger: the network and its figures are made up.">Une version simplifiée, à essayer ici. Ouvrez un appareil, traitez une alerte, branchez un inconnu : le réseau et ses mesures sont inventés.</p>
       </div>
-      <Ecrans client:visible={{ rootMargin: '400px' }} />
+      <Demo client:visible={{ rootMargin: '400px' }} />
     </div>
   </section>
 

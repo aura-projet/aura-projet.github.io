@@ -1,5 +1,6 @@
 /**
  * Maquette du matériel AURA, modélisée à la main (aucun modèle importé).
+ * Elle est exportée en GLB puis rendue dans Blender (rendu.py).
  * Les cotes sont en millimètres, la racine est ramenée à l'échelle de la scène.
  * Chaque pièce mobile connaît sa position assemblée et son décalage une fois démontée.
  */
@@ -37,8 +38,7 @@ import {
 } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { COUCHES_VM } from './contenu';
-import { donnerRelief } from './matieres';
+import { COUCHES_VM } from '../../src/scenes/materiel/contenu';
 
 export const ECHELLE = 0.01;
 
@@ -283,20 +283,6 @@ function textureCircuit(pi: boolean): CanvasTexture {
   return t;
 }
 
-/** Pastille de lumière au sol, pour asseoir les objets sur un fond sombre. */
-export function textureHalo(): CanvasTexture {
-  const [c, g] = toile(256, 256);
-  const d = g.createRadialGradient(128, 128, 0, 128, 128, 128);
-  d.addColorStop(0, 'rgba(255,255,255,1)');
-  d.addColorStop(0.55, 'rgba(255,255,255,0.45)');
-  d.addColorStop(1, 'rgba(255,255,255,0)');
-  g.fillStyle = d;
-  g.fillRect(0, 0, 256, 256);
-  const t = new CanvasTexture(c);
-  t.colorSpace = SRGBColorSpace;
-  return t;
-}
-
 function dessinerNom(c: HTMLCanvasElement, texte: string, encre: string) {
   const g = c.getContext('2d') as CanvasRenderingContext2D;
   g.clearRect(0, 0, c.width, c.height);
@@ -356,16 +342,8 @@ export function construireMaquette(): Maquette {
     baie: mat('#3b3f4a', 0.5, 0.4),
     vm: mat('#a8b4ff', 0.5, 0, { transparent: true, opacity: 0.34, depthWrite: false, side: DoubleSide }),
   };
-  donnerRelief(M.boitier, 'couches');
-  donnerRelief(M.alim, 'grain', 1.6);
-  donnerRelief(M.antenne, 'grain', 0.8);
-  donnerRelief(M.cable, 'grain', 0.7);
-  donnerRelief(M.alfa, 'grain', 0.22);
-  donnerRelief(M.noir, 'grain', 0.7);
-  donnerRelief(M.chassis, 'grain', 0.5);
-  donnerRelief(M.facade, 'grain', 0.9);
-  donnerRelief(M.alu, 'brosse');
-  donnerRelief(M.argent, 'brosse', 0.45);
+  // rendu.py reconnaît les matières à leur nom.
+  for (const [k, v] of Object.entries(M)) v.name = k;
   const traitVm = new LineBasicMaterial({ color: '#a8b4ff' });
   const tiretVm = new LineDashedMaterial({ color: '#a8b4ff', dashSize: 0.1, gapSize: 0.08, transparent: true, opacity: 0.85 });
   mats.add(traitVm).add(tiretVm);
@@ -422,7 +400,7 @@ export function construireMaquette(): Maquette {
     t.colorSpace = SRGBColorSpace;
     t.anisotropy = 8;
     textures.add(t);
-    return maille(new PlaneGeometry(l, p).rotateX(-PI / 2), mat('#ffffff', 0.55, 0, { map: t, transparent: true, depthWrite: false }), parent, x, y, z, false);
+    return maille(new PlaneGeometry(l, p).rotateX(-PI / 2), mat('#ffffff', 0.55, 0, { map: t, transparent: true, depthWrite: false, name: 'marquage' }), parent, x, y, z, false);
   };
 
   const cylindreX = (r: number, l: number, seg = 20) => new CylinderGeometry(r, r, l, seg).rotateZ(PI / 2);
@@ -826,7 +804,7 @@ export function construireMaquette(): Maquette {
       toilesVm.push(c);
       texturesVm.push(t);
       textures.add(t);
-      const etiquette = new MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false });
+      const etiquette = new MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false, name: 'nomVm' });
       mats.add(etiquette);
       const plan = maille(new PlaneGeometry(l, h), etiquette, couche, 0, h / 2, VP / 2 + 0.4, false);
       plan.receiveShadow = false;

@@ -119,9 +119,8 @@ export const ETIQUETTES: Etiquette[] = [
 ];
 
 export const TEXTES = {
-  aide: { fr: 'Glissez pour tourner', en: 'Drag to rotate' },
   defile: { fr: 'Faites défiler pour ouvrir chaque élément', en: 'Scroll to open each part' },
-  charge: { fr: 'La vue 3D se charge…', en: 'The 3D view is loading…' },
+  charge: { fr: 'Les images se chargent…', en: 'The images are loading…' },
   liste: { fr: 'Les étapes du démontage', en: 'The steps of taking it apart' },
 } satisfies Record<string, Texte>;
 

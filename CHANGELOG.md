@@ -8,6 +8,17 @@ Rubriques : **Ajouté**, **Modifié**, **Corrigé**, **Supprimé**, **Sécurité
 
 ---
 
+## 2026-12-24 · Démontage du matériel rendu avec Blender
+
+### Modifié
+
+- Le démontage du matériel est maintenant un film de 101 images calculées avec Blender, à partir de la même maquette. Le défilement le fait avancer ou reculer. Les mentions légales précisent que ce ne sont pas des photos.
+- La page n'a plus besoin de WebGL ni de three.js.
+
+### Supprimé
+
+- Rotation du matériel au doigt ou à la souris : l'angle de vue est fixé dans les images.
+
 ## 2026-12-24 · Démonstration à essayer, photos animées et 3D plus réaliste
 
 ### Ajouté

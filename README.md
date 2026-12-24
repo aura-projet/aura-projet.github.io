@@ -20,11 +20,12 @@ NetAlertX, moteur de corrélation) est dans un dépôt séparé et privé.
 ```
 src/pages/                   une page Astro par adresse du site
 src/components/              composants React (écrans du dashboard, parcours, formulaire)
-src/scenes/materiel/         vue éclatée du matériel en 3D (three.js)
+src/scenes/materiel/         démontage du matériel, piloté par le défilement
 src/styles/                  couleurs, éléments communs, puis un fichier par page
 site/                        images, police, QR codes, configuration
   assets/data/config.json    mail de support, réseaux sociaux, adresse du site
 DESIGN.md                    règles de l'interface, à lire avant de la modifier
+tools/rendu3d/               maquette du matériel et rendu Blender
 tools/generate_qr.py         génère les QR codes à partir de config.json
 docs/site-web.md             documentation complète du site
 .github/workflows/pages.yml  publication automatique sur GitHub Pages

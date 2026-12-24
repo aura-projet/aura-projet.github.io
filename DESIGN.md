@@ -73,14 +73,18 @@ scène ne joue qu'à l'écran ; animations réduites, elle montre son état fina
 
 ## 3D
 
-Une seule scène, la vue éclatée du matériel (`src/scenes/materiel/`), avec three.js et React Three Fiber. Couleurs réelles
-des objets, violet pour les flèches et les calques de la VM. Le défilement la pilote : en descendant, chaque élément
-s'ouvre et ses pièces sont nommées ; en remontant, tout se referme. Les étapes sont aussi des boutons. Elle se charge à l'approche de l'écran. Sans WebGL ou sans
-JavaScript, la liste HTML donne le même contenu. Si les animations sont réduites, le défilement change d'étape
-en fondu, sans mouvement. Sous 420 px de haut, seuls les boutons changent d'étape.
+La vue éclatée du matériel (`src/scenes/materiel/`) est un film de 101 images calculées avec Blender, que le défilement
+fait avancer ou reculer : en descendant, chaque élément s'ouvre et ses pièces sont nommées ; en remontant, tout se
+referme. Les étapes sont aussi des boutons. Vingt images par étape, en deux tailles (1000 et 640 px). Les six étapes
+arrivent en premier, le reste ensuite ; en mode économie de données, seules ces six images sont chargées.
 
-Le réalisme vient de trois fichiers : `modeles.ts` (formes, matières, marquages), `matieres.ts` (relief fin calculé dans le
-shader, en millimètres) et `studio.ts` (boîtes à lumière pour les reflets). Le violet ne touche jamais les objets réels.
+Couleurs réelles des objets, violet pour les traits et les couches de la VM. Le fond est un studio sombre dans les deux
+thèmes. Les étiquettes restent en HTML : `points.json` donne la position de chaque pièce sur chaque image. Sans
+JavaScript, la liste HTML donne le même contenu. Si les animations sont réduites, le défilement change d'étape en fondu,
+sans mouvement. Sous 420 px de haut, seuls les boutons changent d'étape.
+
+Pour modifier le matériel, voir `docs/site-web.md`, « Images du démontage ». Changer la géométrie ou la caméra oblige à
+refaire les images et `points.json` ensemble.
 
 ## Textes
 

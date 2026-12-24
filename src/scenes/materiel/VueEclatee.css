@@ -20,23 +20,21 @@
 @media (max-height: 419px) { .eclate-scene { height: auto; } .eclate-vue { height: 320px; } }
 
 /* ---------- Scène ---------- */
-.eclate-vue { position: relative; min-width: 0; min-height: 0; overflow-x: clip; }
+/* Un fond de studio, sombre dans les deux thèmes : c'est celui des images. */
+.eclate-vue { container: vue / size; position: relative; min-width: 0; min-height: 0; overflow: hidden; border-radius: var(--r-3, 16px); background: #121317; --surface: #1a1e27; --line: #303646; --ink: #f1f2f6; --ink-2: #c3c7d2; --accent: #b9a3ff; color: var(--ink); }
 .eclate-toile, .eclate-traits, .eclate-calque { position: absolute; inset: 0; }
-/* Les bords de la scène se fondent dans la page. */
-.eclate-toile { -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(#000 80%, transparent); mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(#000 80%, transparent); -webkit-mask-composite: source-in; mask-composite: intersect; }
-.eclate-toile, .eclate-toile > div, .eclate-toile canvas { touch-action: pan-y !important; }
-.eclate-toile canvas { cursor: grab; outline: none; }
-.eclate-toile canvas.eclate-saisi { cursor: grabbing; }
+.eclate-film { display: block; width: 100%; height: 100%; }
 .eclate-traits { width: 100%; height: 100%; overflow: visible; }
 .eclate-traits, .eclate-calque { pointer-events: none; visibility: hidden; }
 .eclate--pret .eclate-traits, .eclate--pret .eclate-calque { visibility: visible; }
-.eclate-charge { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ink-3); font-size: 0.9375rem; }
-.eclate-aide { position: absolute; inset: auto 0 0; color: var(--ink-3); font-size: 0.8125rem; text-align: center; pointer-events: none; }
+.eclate-charge { position: absolute; inset: 0; display: grid; place-items: center; color: #b9bdc9; font-size: 0.9375rem; }
+.eclate-aide { position: absolute; inset: auto 0 8px; color: #b9bdc9; font-size: 0.8125rem; text-align: center; pointer-events: none; }
 
 .eclate-trait { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linecap: round; opacity: 0; transition: opacity 0.2s ease; }
 .eclate-point { fill: var(--accent); }
 .eclate-etiquette, .eclate-puce { position: absolute; top: 0; left: 0; opacity: 0; transition: opacity 0.2s ease; }
 .eclate-trait[data-visible], .eclate-etiquette[data-visible], .eclate-puce[data-visible] { opacity: 1; }
+.eclate[data-passage] :is(.eclate-trait, .eclate-etiquette, .eclate-puce) { opacity: 0; }
 
 .eclate-etiquette { display: grid; gap: 1px; max-width: 168px; padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--r-2); background: var(--surface); font-size: 0.875rem; line-height: 1.25; }
 .eclate-etiquette strong { font-weight: 600; font-size: 0.9375rem; }
@@ -64,6 +62,11 @@
   .eclate-etiquette { max-width: 124px; padding: 4px 7px; font-size: 0.75rem; }
   .eclate-etiquette strong { font-size: 0.8125rem; }
   .eclate-puce { padding: 2px 7px 2px 5px; font-size: 0.75rem; }
+}
+
+/* Très petit téléphone : l'image est basse, seuls les noms restent. */
+@container vue (max-height: 230px) {
+  .eclate-etiquette span, .eclate-puce { display: none; }
 }
 
 /* ---------- Grand écran : la liste des étapes à gauche, la scène à droite ---------- */

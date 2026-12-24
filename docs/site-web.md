@@ -16,7 +16,7 @@ Historique des modifications : voir [`CHANGELOG.md`](../CHANGELOG.md).
 | Dépôt du site (public) | `aura-projet/aura-projet.github.io`, dans l'organisation GitHub de l'équipe |
 | Dépôt du code (privé) | `Stayx3811/aura-code` : plugins, moteur AURA, documents internes |
 | Hébergement | GitHub Pages, gratuit |
-| Technologies | Astro et TypeScript pour toutes les pages, React pour les parties interactives, three.js pour la vue 3D du matériel |
+| Technologies | Astro et TypeScript pour toutes les pages, React pour les parties interactives, images Blender pour le démontage du matériel |
 | Dépendances externes chargées par le navigateur | aucune (pas de CDN, pas de Google Fonts, pas de traceur) |
 | Déploiement | GitHub Actions compile le site et publie `dist/` après les changements de la vitrine sur `main` |
 | Idées et support | formulaire du site, relayé par FormSubmit vers la boîte support, voir §6 |
@@ -59,7 +59,7 @@ src/
 ├── pages/                       une page Astro par adresse
 ├── layouts/Page.astro           en-tête, navigation, pied de page, CSP
 ├── components/                  composants React
-├── scenes/materiel/             vue éclatée en 3D
+├── scenes/materiel/             démontage du matériel, piloté par le défilement
 ├── lib/                         navigation, langue
 └── styles/                      base.css (couleurs), commun.css, un fichier par page
 site/assets/
@@ -67,12 +67,27 @@ site/assets/
 ├── data/langues/                espagnol, allemand, italien
 ├── js/                          thème, langue et menus
 ├── img/photos/                  photos d’ambiance générées par IA
+├── img/demontage/               101 images du démontage, en deux tailles
 ├── img/materiel/, tech/, brand/ matériel réel, technologies, logos
 └── qr/                          QR codes générés : ne pas modifier à la main
 tools/verifier_langues.mjs       vérifie que rien ne manque dans les langues
+tools/rendu3d/                   maquette du matériel et rendu Blender
 tools/generate_qr.py             génère site/assets/qr/ à partir de config.json
 dist/                            résultat du build, non suivi par Git
 ```
+
+### Images du démontage
+
+Les images viennent de notre maquette (`tools/rendu3d/modeles.ts`), rendue avec Blender 5.2, un logiciel libre qui
+n'est utile que pour les refaire.
+
+1. `npx vite tools/rendu3d`, ouvrir la page et cliquer sur « Exporter ». La page enregistre `maquette.glb` et `infos.json`.
+2. Dans le dossier de ces deux fichiers :
+   `blender -b -P rendu.py -- asp=film p=0,0.05,… res=1000x1000 n=40 seuil=.04 out=film/i`.
+   Une image demande environ 30 secondes sur quatre cœurs, soit 50 minutes pour les 101.
+3. Remplacer `p=…` par `pts=pts.json par=20`, en gardant `res`, pour relever la position des pièces, à reporter dans
+   `src/scenes/materiel/points.json`.
+4. Convertir les images en WebP, en 1000 px (`grand/`) et 640 px (`petit/`), numérotées de `000` à `100`.
 
 ## 4. Hébergement et mise en ligne
 

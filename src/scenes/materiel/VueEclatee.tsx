@@ -1,16 +1,16 @@
 /**
  * Vue éclatée du matériel AURA, pilotée par le défilement de la page : en descendant, chaque élément
  * s'ouvre et montre ce qu'il contient ; en remontant, tout se referme.
- * Les textes sont une vraie liste dans la page ; la scène 3D s'ajoute quand le navigateur le permet.
+ * Les textes sont une vraie liste dans la page ; les images du démontage s'ajoutent quand le navigateur le permet.
  */
 import { ArrowLeftRight, ArrowRight, Box, Boxes, Cpu, Plug, Server, Wifi } from 'lucide-react';
 import { Component, Suspense, lazy, useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { localiser, useLangue, useTheme } from '../../lib/langue';
+import { localiser, useLangue } from '../../lib/langue';
 import { ETAPES, ETIQUETTES, FLUX, TEXTES } from './contenu';
-import type { Reperes } from './Scene3D';
+import type { Reperes } from './Film';
 import './VueEclatee.css';
 
-const Scene3D = lazy(() => import('./Scene3D'));
+const Film = lazy(() => import('./Film'));
 
 const ICONES = [Box, Cpu, Wifi, Plug, Server, Boxes];
 const FIN = ETAPES.length - 1;
@@ -31,21 +31,8 @@ class Garde extends Component<{ onErreur: () => void; children: ReactNode }, { c
   }
 }
 
-function webglDisponible(): boolean {
-  try {
-    const essai = document.createElement('canvas');
-    const gl = essai.getContext('webgl2');
-    if (!gl) return false;
-    gl.getExtension('WEBGL_lose_context')?.loseContext();
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 export default function VueEclatee() {
   const langue = useLangue();
-  const theme = useTheme();
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
 
   const [etape, setEtape] = useState(0);
@@ -65,10 +52,6 @@ export default function VueEclatee() {
 
   /* Préférences du visiteur et capacités du navigateur. */
   useEffect(() => {
-    if (!webglDisponible()) {
-      setSans3d(true);
-      return;
-    }
     const mouvement = window.matchMedia('(prefers-reduced-motion: reduce)');
     const place = window.matchMedia(DEFILE);
     const maj = () => {
@@ -87,7 +70,7 @@ export default function VueEclatee() {
     };
   }, []);
 
-  /* Chargement de three.js à l'approche, pause hors écran. */
+  /* Chargement des images à l'approche, pause hors écran. */
   useEffect(() => {
     const el = racine.current;
     if (!el || sans3d) return;
@@ -157,7 +140,6 @@ export default function VueEclatee() {
     },
     [defile, calme, mesurer, reperes],
   );
-  const versPiece = useCallback((i: number) => aller(i + 1), [aller]);
   const estPret = useCallback(() => setPret(true), []);
   const panne = useCallback(() => setSans3d(true), []);
 
@@ -174,15 +156,7 @@ export default function VueEclatee() {
             {proche && !sans3d && (
               <Garde onErreur={panne}>
                 <Suspense fallback={null}>
-                  <Scene3D
-                    compact={compact}
-                    theme={theme}
-                    calme={calme}
-                    actif={visible && ongletActif}
-                    reperes={reperes}
-                    onPiece={versPiece}
-                    onPret={estPret}
-                  />
+                  <Film compact={compact} calme={calme} actif={visible && ongletActif} reperes={reperes} onPret={estPret} onPanne={panne} />
                 </Suspense>
               </Garde>
             )}
@@ -243,7 +217,7 @@ export default function VueEclatee() {
               </span>
             ))}
           </div>
-          <p className="eclate-aide" aria-hidden="true">{defile && etape === 0 ? t(TEXTES.defile) : t(TEXTES.aide)}</p>
+          {defile && etape === 0 && <p className="eclate-aide" aria-hidden="true">{t(TEXTES.defile)}</p>}
         </div>
 
         <ol className="eclate-etapes" role="list" aria-label={t(TEXTES.liste)}>

@@ -289,9 +289,7 @@
  "Keeps programs apart": "Separa los programas",
  "IUT server": "Servidor del IUT",
  "Hosts the VM": "Aloja la VM",
- "Drag to rotate": "Desliza para girar",
  "Scroll to open each part": "Baja para abrir cada elemento",
- "The 3D view is loading…": "La vista 3D se está cargando…",
  "The steps of taking it apart": "Los pasos del desmontaje",
  "Security": "Seguridad",
  "What each one sees": "Lo que ve cada uno",
@@ -433,7 +431,6 @@
  "System and Kismet": "Sistema y Kismet",
  "How AURA spots an intruder": "Cómo detecta AURA a un intruso",
  "A simplified version to try right here. Open a device, handle an alert, plug in a stranger: the network and its figures are made up.": "Una versión simplificada para probar aquí. Abra un dispositivo, atienda una alerta, conecte un desconocido: la red y sus medidas son inventadas.",
- "The atmosphere photos (cabinet, switch, server, router, desk) are AI images generated with Gemini (Google), not our own equipment. We modelled the 3D view for this site. The dashboard demonstration was written for this site: its network, names and figures are made up.": "Las fotos de ambiente (armario, switch, servidor, router, escritorio) son imágenes de IA generadas con Gemini (Google), no nuestro propio material. Hemos modelado la vista 3D para este sitio. La demostración del panel se escribió para este sitio: su red, sus nombres y sus medidas son inventados.",
  "Listen to the Wi-Fi": "Escuchar el wifi",
  "The probe records the name and strength of every 2.4 GHz access point around it. It transmits nothing.": "La sonda anota el nombre y la potencia de cada punto de acceso de 2,4 GHz a su alrededor. No emite nada.",
  "WiFi-Gratuit": "WiFi-Gratuit",
@@ -496,5 +493,7 @@
  "Unknown device on the cable": "Dispositivo desconocido por cable",
  "A device never seen before has just been plugged into port 7. Its address is not on the list of known devices.": "Se acaba de conectar al puerto 7 un dispositivo nunca visto. Su dirección no está en la lista de dispositivos conocidos.",
  "Ask who it belongs to. If it should be here, add it to the known devices.": "Pregunte de quién es. Si debe estar aquí, añádalo a los dispositivos conocidos.",
- "Sending… This can take a minute.": "Enviando… Puede tardar un minuto."
+ "Sending… This can take a minute.": "Enviando… Puede tardar un minuto.",
+ "The images are loading…": "Las imágenes se están cargando…",
+ "The atmosphere photos (cabinet, switch, server, router, desk) are AI images generated with Gemini (Google), not our own equipment. The images of the hardware being taken apart are not photos: we modelled it, then rendered it with Blender. The dashboard demonstration was written for this site: its network, names and figures are made up.": "Las fotos de ambiente (armario, switch, servidor, router, escritorio) son imágenes de IA generadas con Gemini (Google), no nuestro propio material. Las imágenes del material desmontado no son fotos: lo modelamos y lo renderizamos con Blender. La demostración del panel se escribió para este sitio: su red, sus nombres y sus medidas son inventados."
 }

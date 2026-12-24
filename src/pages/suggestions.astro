@@ -1,0 +1,32 @@
+---
+import Page from '../layouts/Page.astro';
+import '../styles/idees.css';
+import Demande from '../components/Demande';
+import { CircleHelp, KeyRound, Mail } from 'lucide-react';
+---
+<Page
+  rubrique="idees"
+  chemin="/suggestions.html"
+  titre="Idées et support · AURA"
+  titreEn="Ideas and support · AURA"
+  description="Une idée, une question ou un problème sur AURA ? Écrivez à l’équipe."
+  descriptionEn="An idea, a question or a problem with AURA? Write to the team."
+>
+  <section class="cadre idees" aria-labelledby="titre">
+    <div class="idees__tete">
+      <h1 id="titre" data-en="Tell us everything">Dites-nous tout</h1>
+      <p class="chapo" data-en="We read every message, but cannot promise a reply to each one.">Nous lisons chaque message, sans pouvoir promettre une réponse à tous.</p>
+    </div>
+    <div class="plaque idees__image"><img src="/assets/img/photos/idees-g.webp" srcset="/assets/img/photos/idees-p.webp 640w, /assets/img/photos/idees-g.webp 1100w" sizes="(max-width: 860px) 92vw, 500px" alt="" width="1100" height="824" fetchpriority="high" /></div>
+    <div class="idees__formulaire"><Demande client:load /></div>
+    <aside class="idees__support" id="support" aria-labelledby="titre-support">
+      <div class="plaque"><img src="/assets/img/photos/support-g.webp" srcset="/assets/img/photos/support-p.webp 640w, /assets/img/photos/support-g.webp 1100w" sizes="(max-width: 860px) 92vw, 500px" alt="" width="1100" height="824" loading="lazy" decoding="async" /></div>
+      <h2 id="titre-support">Support</h2>
+      <ul role="list">
+        <li class="teinte-rose"><Mail size={22} aria-hidden="true" /><span data-config="supportEmail">aura.support.ptut@gmail.com</span></li>
+        <li class="teinte-violet"><KeyRound size={22} aria-hidden="true" /><a href="connexion.html" data-en="Request access or a new password">Demander un accès ou un mot de passe</a></li>
+        <li class="teinte-jaune"><CircleHelp size={22} aria-hidden="true" /><a href="faq.html" data-en="Read the FAQ">Lire la FAQ</a></li>
+      </ul>
+    </aside>
+  </section>
+</Page>

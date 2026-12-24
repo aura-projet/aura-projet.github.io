@@ -1,0 +1,16 @@
+---
+/* Ancienne adresse, gardée pour les liens et QR codes déjà diffusés. */
+const vers = '/index.html#console';
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta http-equiv="refresh" content={`0; url=${vers}`} />
+    <title>Le tableau de bord · AURA</title>
+    <link rel="canonical" href={new URL(vers, Astro.site)} />
+  </head>
+  <body><p>Cette page a changé d’adresse : <a href={vers}>Le tableau de bord</a>.</p></body>
+</html>

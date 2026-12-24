@@ -1,0 +1,11 @@
+/* Équipe : une ligne par personne, sa couleur sur le prénom et les icônes. */
+.personnes { padding-bottom: var(--section); }
+.personne { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 24px clamp(32px, 6vw, 88px); padding-block: clamp(32px, 4vw, 52px); border-top: 1px solid var(--line); }
+.personne h2 { color: var(--teinte); }
+.personne h2 span { color: var(--ink); }
+.personne header p { margin-top: 12px; color: var(--ink-2); }
+.personne ul { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 32px; align-content: start; }
+.personne li { display: grid; grid-template-columns: 22px 1fr; gap: 14px; align-items: center; min-height: 58px; line-height: 1.35; }
+.personne li svg { color: var(--teinte); }
+@media (max-width: 860px) { .personne { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .personne ul { grid-template-columns: 1fr; } .personne li { min-height: 50px; } }

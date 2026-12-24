@@ -1,0 +1,59 @@
+---
+import Page from '../layouts/Page.astro';
+import '../styles/equipe.css';
+import { Bot, Box, BrainCircuit, CalendarCheck, Clapperboard, Container, LayoutDashboard, Palette, PlugZap, RadioTower, Scale, ShieldAlert, ThermometerSun, Users } from 'lucide-react';
+
+const equipe = [
+  { prenom: 'Yanis', nom: 'Lameche', couleur: 'lavande', role: 'Chef de projet', roleEn: 'Project lead', taches: [
+    [CalendarCheck, 'Planning et suivi avec le tuteur', 'Planning and follow-up with the tutor'],
+    [PlugZap, 'Plugin qui relie Kismet à NetAlertX', 'Plugin linking Kismet to NetAlertX'],
+    [BrainCircuit, 'AURA Core : liste des appareils connus et règles', 'AURA Core: list of known devices and rules'],
+    [RadioTower, 'Sonde Wi-Fi', 'Wi-Fi probe'] ] },
+  { prenom: 'Baptiste', nom: 'Faure--Streiff', couleur: 'ciel', role: 'Sécurité et infrastructure', roleEn: 'Security and infrastructure', taches: [
+    [ShieldAlert, 'Analyse de risque et protection du serveur', 'Risk analysis and server hardening'],
+    [Container, 'Machine virtuelle, Docker et sauvegardes', 'Virtual machine, Docker and backups'],
+    [ThermometerSun, 'Capteur infrarouge, si nous avons le temps', 'Infrared sensor, if we have time'] ] },
+  { prenom: 'Mahé', nom: 'Peligry', couleur: 'rose', role: 'IA, design et RGPD', roleEn: 'AI, design and GDPR', taches: [
+    [Bot, 'Explication des alertes par l’IA', 'AI explanations for alerts'],
+    [Palette, 'Charte et maquettes', 'Visual identity and mock-ups'],
+    [Scale, 'Cadre légal', 'Legal framework'],
+    [Users, 'Tests avec des utilisateurs et guide', 'User tests and guide'] ] },
+  { prenom: 'Mathys', nom: 'Pannetier', couleur: 'corail', role: 'Interface et conception', roleEn: 'Interface and design', taches: [
+    [LayoutDashboard, 'Tableau de bord web', 'Web dashboard'],
+    [Box, 'Boîtiers imprimés en 3D', '3D-printed cases'],
+    [Clapperboard, 'Affiche et vidéo', 'Poster and video'] ] },
+] as const;
+---
+<Page
+  rubrique="equipe"
+  chemin="/equipe.html"
+  titre="L’équipe · AURA"
+  titreEn="The team · AURA"
+  description="Quatre étudiants de BUT3 Réseaux & Télécommunications à Valence, et qui fait quoi dans AURA."
+  descriptionEn="Four third-year networking students in Valence, and who does what on AURA."
+>
+  <section class="cadre ouverture" aria-labelledby="titre">
+    <div class="ouverture__rang">
+      <div>
+        <h1 id="titre" data-en="The four of us">Nous sommes quatre</h1>
+        <p class="chapo" data-en="Students in the third year of the BUT Networks &amp; Telecommunications, cybersecurity track, at the IUT de Valence.">Étudiants en BUT3 Réseaux &amp; Télécommunications, parcours cybersécurité, à l’IUT de Valence.</p>
+        <div class="actions"><a class="btn btn--fort" href="suggestions.html" data-en="Write to us">Nous écrire</a></div>
+      </div>
+      <div class="plaque"><img src="/assets/img/photos/equipe-g.webp" srcset="/assets/img/photos/equipe-p.webp 640w, /assets/img/photos/equipe-g.webp 1100w" sizes="(max-width: 860px) 92vw, 500px" alt="" width="1100" height="824" fetchpriority="high" /></div>
+    </div>
+  </section>
+
+  <section class="cadre personnes" aria-label="Qui fait quoi" data-en-aria-label="Who does what">
+    {equipe.map((p) => (
+      <article class={`personne teinte-${p.couleur}`}>
+        <header>
+          <h2>{p.prenom}<br /><span>{p.nom}</span></h2>
+          <p data-en={p.roleEn}>{p.role}</p>
+        </header>
+        <ul role="list">
+          {p.taches.map(([Icone, fr, en]) => <li><Icone size={22} aria-hidden="true" /><span data-en={en}>{fr}</span></li>)}
+        </ul>
+      </article>
+    ))}
+  </section>
+</Page>

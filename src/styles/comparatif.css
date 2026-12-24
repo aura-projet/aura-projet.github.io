@@ -1,0 +1,62 @@
+/* Comparatif et matériel */
+.comparatif { padding-block: clamp(36px, 5vw, 72px) var(--section); }
+.tableau { width: 100%; margin-top: clamp(32px, 4vw, 52px); border-collapse: collapse; text-align: left; }
+.tableau th, .tableau td { padding: 17px 18px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.tableau thead th { font-weight: 600; color: var(--ink-2); }
+.tableau tbody th { font-weight: 500; padding-left: 0; }
+.tableau tr > :nth-child(2) { background: color-mix(in srgb, var(--accent) 12%, transparent); font-weight: 600; }
+.tableau thead tr > :nth-child(2) { color: var(--accent); font-size: 1.25rem; border-radius: var(--r-3) var(--r-3) 0 0; }
+.tableau tbody tr:last-child > * { border-bottom: 0; }
+.tableau tbody tr:last-child > :nth-child(2) { border-radius: 0 0 var(--r-3) var(--r-3); }
+.case__outil { display: none; }
+.case__valeur { display: inline-flex; align-items: center; gap: 9px; }
+.case svg { flex: none; }
+.case--oui svg { color: var(--ok); }
+.case--non svg { color: var(--bad); }
+.case--partiel svg, .case--cours svg { color: var(--warn); }
+
+.materiel { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.materiel li { display: flex; flex-direction: column; }
+.materiel__photo { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); aspect-ratio: 5 / 4; padding: 14px; border-radius: var(--r-3); background: #fff; border: 1px solid var(--line); overflow: hidden; }
+.materiel__photo img { width: 100%; height: 100%; object-fit: contain; }
+.materiel__photo--icone { place-items: center; background: color-mix(in srgb, var(--accent) 12%, var(--surface)); color: var(--accent); }
+.materiel__texte { padding: 16px 0 14px; }
+.materiel__texte p { color: var(--ink-2); margin-top: 6px; }
+.materiel__texte .materiel__prix { color: var(--c-jaune); font-weight: 600; font-variant-numeric: tabular-nums; }
+.materiel__liens { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+.materiel__liens .btn { padding: 8px 12px; font-size: 0.9375rem; }
+.materiel__liens img { border-radius: 4px; background: #fff; }
+
+.depots { border-top: 1px solid var(--line); }
+.depots li { border-bottom: 1px solid var(--line); }
+.depots a { display: grid; grid-template-columns: 52px 130px minmax(0, 1fr) 120px 24px; gap: 22px; align-items: center; min-height: 84px; padding-block: 12px; text-decoration: none; }
+.depots__logo { display: grid; place-items: center; width: 52px; height: 48px; border-radius: var(--r-2); background: #fff; border: 1px solid var(--line); }
+.depots__logo img { max-height: 30px; width: auto; }
+.depots strong { font-size: 1.1875rem; font-weight: 600; }
+.depots__texte { color: var(--ink-2); }
+.depots__licence { color: var(--ink-3); font-size: 0.9375rem; }
+.depots svg { color: var(--accent); transition: transform 160ms ease; }
+.depots a:hover strong { text-decoration: underline; text-underline-offset: 4px; }
+.depots a:hover svg { transform: translate(2px, -2px); }
+
+@media (max-width: 1020px) { .materiel { grid-template-columns: 1fr 1fr; gap: 36px 24px; } }
+@media (max-width: 760px) {
+  /* Sur téléphone : un critère par bloc, AURA en premier, aucun défilement horizontal. */
+  .tableau, .tableau tbody { display: block; }
+  .tableau thead { display: none; }
+  .tableau tr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+  .tableau tbody tr:last-child { border-bottom: 0; }
+  .tableau tbody th { grid-column: 1 / -1; padding: 0 0 4px; border: 0; font-weight: 600; font-size: 1.125rem; }
+  .tableau tbody tr td.case, .tableau tbody tr:last-child > td.case { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-2); }
+  .tableau tbody tr td.case:nth-child(2) { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+  .case__outil { display: block; font-size: 0.8125rem; font-weight: 500; color: var(--ink-3); }
+  .depots a { grid-template-columns: 52px minmax(0, 1fr) 24px; gap: 4px 16px; padding-block: 18px; }
+  .depots__logo { grid-row: 1 / span 3; align-self: start; }
+  .depots strong { grid-column: 2; }
+  .depots a svg { grid-column: 3; grid-row: 1; }
+  .depots__texte, .depots__licence { grid-column: 2 / -1; }
+}
+@media (max-width: 480px) {
+  .materiel { grid-template-columns: 1fr; }
+  .materiel__photo { aspect-ratio: 16 / 9; }
+}

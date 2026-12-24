@@ -1,0 +1,56 @@
+# Design de la vitrine AURA
+
+À lire avant toute modification de l'interface. La vitrine reprend le dashboard AURA 3.5 : mêmes fonds, mêmes couleurs
+d'icônes, même police. Quelqu'un qui passe du site à la console doit se sentir au même endroit.
+
+## Couleurs
+
+Toutes les valeurs sont dans `src/styles/base.css`, en variables. Aucune couleur écrite en dur dans une page.
+
+| Rôle | Sombre (défaut) | Clair |
+|---|---|---|
+| Fond `--paper` | #0d0f14 | #f3f3f7 |
+| Surface `--surface` / `--surface-2` | #1a1e27 / #232835 | #ffffff / #ebeaf2 |
+| Filet `--line` | #303646 | #d3d2df |
+| Texte `--ink` / `--ink-2` / `--ink-3` | #f1f2f6 / #c3c7d2 / #a9aebc | #17161f / #3f3d52 / #535169 |
+| Action `--accent` (boutons, liens, sélection) | #b9a3ff | #6339c2 |
+
+Le violet est la seule couleur d'action, sur toutes les pages. Le cyan reste dans le logo.
+
+Chaque rubrique a sa couleur d'icône, reprise du dashboard : Accueil lavande (`--c-lavande`), Le projet sarcelle
+(`--c-sarcelle`), Comparatif bleu ciel (`--c-ciel`), FAQ jaune (`--c-jaune`), Équipe vert (`--c-vert`), Idées et support
+corail (`--c-corail`), Connexion violet. États : `--ok`, `--warn`, `--bad`, toujours avec un mot ou une icône.
+
+## Police
+
+Instrument Sans partout (variable, servie par le site). Titres en 600, largeur 88 %. Chiffres tabulaires pour les valeurs
+techniques. Pas de police à chasse fixe hors commande réelle. Space Grotesk, Inter et JetBrains Mono ne sont plus utilisées.
+
+## Forme
+
+- Rayons de 6, 10 et 14 px. Filets fins, pas d'ombre portée colorée, pas de lueur, pas de texte en dégradé.
+- Un seul style de bouton : `.btn` (secondaire) et `.btn.btn--fort` (principal, violet). 44 px de haut.
+- Images d'ambiance : photos réalistes générées par IA, dans `site/assets/img/photos/` (`-g` 1100 px, `-p` 640 px). Toujours
+  une scène de réseau reconnaissable (baie, switch, RJ45, Raspberry Pi), fond bleu-noir et lumière violette douce. Pas de
+  rendu 3D mat, pas de néon, pas d'hologramme, pas de visage, pas de marque. Les mentions légales précisent qu'il s'agit
+  d'images IA. Les photos de `img/materiel/` montrent les vrais modèles.
+- L'ouverture de l'accueil reste sombre dans les deux thèmes, parce que la photo l'est. Ses repères sont en HTML
+  (`Reperage.tsx`), placés en % de la photo : si la photo change, les positions changent aussi.
+- Pas de surtitre au-dessus des titres, pas de constellation, pas de grille de cartes identiques, pas de numéros 01/02/03
+  quand l'ordre ne compte pas.
+
+## Mobile
+
+Sous 860 px, la navigation est une barre flottante en verre en bas de l'écran, comme sur le dashboard : quatre entrées et « Plus ». Cibles de
+44 px, aucun défilement horizontal, contenu utile avant l'image. `--barre-bas` réserve la place.
+
+## 3D
+
+Une seule scène, la vue éclatée du matériel (`src/scenes/materiel/`), avec three.js et React Three Fiber. Couleurs réelles
+des objets, violet pour les flèches et les calques de la VM. Elle se charge à l'approche de l'écran. Sans WebGL ou sans
+JavaScript, la liste HTML donne le même contenu. Si les animations sont réduites, elle s'affiche démontée, sans mouvement.
+
+## Textes
+
+Français d'étudiant, « nous », phrases courtes. Une idée par section. Ce qui n'est pas fini est écrit comme tel. Anglais
+dans `data-en` à côté du français (composants React : `useLangue()`).

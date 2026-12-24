@@ -1,0 +1,126 @@
+---
+import Page from '../layouts/Page.astro';
+import '../styles/comparatif.css';
+import { ArrowUpRight, Check, CircleDashed, EthernetPort, Minus, Server, X } from 'lucide-react';
+
+const icones = { oui: Check, non: X, partiel: Minus, cours: CircleDashed } as const;
+type Etat = keyof typeof icones;
+type Case = [Etat, string, string];
+const outils: [string, string][] = [['AURA', 'AURA'], ['NetAlertX seul', 'NetAlertX alone'], ['Scan Wi-Fi ponctuel', 'One-off Wi-Fi scan'], ['NAC commercial', 'Commercial NAC']];
+const lignes: { fr: string; en: string; cases: Case[] }[] = [
+  { fr: 'Réseau filaire', en: 'Wired network', cases: [['oui', 'Oui', 'Yes'], ['oui', 'Oui', 'Yes'], ['non', 'Non', 'No'], ['oui', 'Oui', 'Yes']] },
+  { fr: 'Écoute Wi-Fi', en: 'Wi-Fi listening', cases: [['oui', 'Oui', 'Yes'], ['non', 'Non', 'No'], ['partiel', 'Ponctuel', 'One-off'], ['partiel', 'Parfois', 'Sometimes']] },
+  { fr: 'Lien entre Wi-Fi et réseau', en: 'Linking Wi-Fi and network', cases: [['cours', 'En cours', 'In progress'], ['non', 'Non', 'No'], ['non', 'Non', 'No'], ['oui', 'Oui', 'Yes']] },
+  { fr: 'Port du switch retrouvé', en: 'Switch port located', cases: [['cours', 'Objectif', 'Goal'], ['non', 'Non', 'No'], ['non', 'Non', 'No'], ['oui', 'Oui', 'Yes']] },
+  { fr: 'Rien à installer sur les postes', en: 'Nothing to install on computers', cases: [['oui', 'Oui', 'Yes'], ['oui', 'Oui', 'Yes'], ['oui', 'Oui', 'Yes'], ['partiel', 'Souvent non', 'Often no']] },
+  { fr: 'Logiciel libre', en: 'Open source', cases: [['oui', 'Oui', 'Yes'], ['oui', 'Oui', 'Yes'], ['partiel', 'Variable', 'Varies'], ['non', 'Non', 'No']] },
+  { fr: 'Coût', en: 'Cost', cases: [['oui', 'Matériel seul', 'Hardware only'], ['oui', 'Faible', 'Low'], ['oui', 'Faible', 'Low'], ['non', 'Élevé', 'High']] },
+];
+
+const materiel = [
+  { nom: 'Raspberry Pi 3B+', photo: 'raspberry-pi-3bplus.jpg', l: 1000, h: 667, prix: 'environ 48 €', prixEn: 'about €48',
+    texte: 'Fait tourner Kismet, sur place.', en: 'Runs Kismet, on site.',
+    liens: [['Kubii', 'kubii.png', 'https://www.kubii.com/fr/cartes-nano-ordinateurs/2119-raspberry-pi-3-modele-b-1-gb-kubii-5056561800318.html'], ['Amazon', 'amazon.svg', 'https://www.amazon.fr/s?k=raspberry+pi+3+model+b%2B']] },
+  { nom: 'Alfa AWUS036NH', photo: 'alfa-awus036nh.jpg', l: 800, h: 800, prix: 'environ 35 €', prixEn: 'about €35',
+    texte: 'Capte le Wi-Fi 2,4 GHz, pas le 5 GHz.', en: 'Picks up 2.4 GHz Wi-Fi, not 5 GHz.',
+    liens: [['Avenir-Informatique', 'avenir.png', 'https://www.avenir-informatique.eu/boutique/adaptateurs-usb/14-alfa-network-awus036nh-carte-usb-wifi-b-g-n-2000mw-antenne-5dbi.html'], ['Amazon', 'amazon.svg', 'https://www.amazon.fr/s?k=alfa+awus036nh']] },
+  { nom: 'Switch Cisco Catalyst', icone: EthernetPort, prix: 'prêté par l’IUT', prixEn: 'lent by the IUT',
+    texte: 'Servira à retrouver le port d’un appareil.', en: 'Will help locate a device’s port.', liens: [] },
+  { nom: 'Serveur Debian 12', icone: Server, prix: 'hébergé par l’IUT', prixEn: 'hosted by the IUT',
+    texte: 'Une machine virtuelle : 2 vCPU et 4 Go de mémoire.', en: 'A virtual machine: 2 vCPU and 4 GB of memory.', liens: [] },
+];
+
+const briques = [
+  { nom: 'NetAlertX', logo: 'netalertx.svg', licence: 'GPL 3.0', texte: 'Surveille le réseau filaire. Nous l’étendons par des plugins.', en: 'Watches the wired network. We extend it with plugins.', url: 'https://github.com/jokob-sk/NetAlertX' },
+  { nom: 'Kismet', logo: 'kismet.svg', licence: 'GPL 2.0', texte: 'Écoute le Wi-Fi sur la sonde. Nous lisons son API, comme un programme séparé.', en: 'Listens to Wi-Fi on the probe. We read its API, as a separate program.', url: 'https://github.com/kismetwireless/kismet' },
+  { nom: 'Netdisco', logo: 'netdisco.svg', licence: 'BSD 3 clauses', texte: 'Nous reprenons son idée pour lire les ports d’un switch, recodée en Python.', en: 'We borrow its idea for reading switch ports, rewritten in Python.', url: 'https://github.com/netdisco/netdisco' },
+  { nom: 'D3.js', logo: 'd3.svg', licence: 'ISC', texte: 'Dessine le graphe du réseau dans le tableau de bord.', en: 'Draws the network graph in the dashboard.', url: 'https://github.com/d3/d3' },
+  { nom: 'rtl_433', logo: 'rtl433.svg', licence: 'GPL 2.0', texte: 'Une piste pour les capteurs radio, si nous avons le temps.', en: 'A lead for radio sensors, if we have time.', url: 'https://github.com/merbanan/rtl_433' },
+];
+---
+<Page
+  rubrique="comparatif"
+  chemin="/comparatif.html"
+  titre="Comparatif et matériel · AURA"
+  titreEn="Comparison and hardware · AURA"
+  description="AURA comparé à NetAlertX seul, à un scan Wi-Fi et à un contrôle d’accès commercial. Matériel, prix et logiciels libres utilisés."
+  descriptionEn="AURA compared with NetAlertX alone, a Wi-Fi scan and a commercial access control product. Hardware, prices and open source tools."
+>
+  <section class="cadre comparatif" aria-labelledby="titre">
+    <h1 id="titre" data-en="AURA and the other tools">AURA et les autres outils</h1>
+    <p class="chapo" data-en="What each one can do today. “In progress” and “Goal” mark what we have not finished.">Ce que chacun sait faire aujourd’hui. « En cours » et « Objectif » signalent ce que nous n’avons pas fini.</p>
+
+    <table class="tableau">
+      <caption class="lecteur" data-en="AURA compared with three other solutions">AURA comparé à trois autres solutions</caption>
+      <thead><tr><td></td>{outils.map(([fr, en]) => <th scope="col" data-en={en}>{fr}</th>)}</tr></thead>
+      <tbody>
+        {lignes.map((l) => (
+          <tr>
+            <th scope="row" data-en={l.en}>{l.fr}</th>
+            {l.cases.map(([etat, fr, en], i) => {
+              const Icone = icones[etat];
+              return (
+                <td class={`case case--${etat}`}>
+                  <span class="case__outil" aria-hidden="true" data-en={outils[i]![1]}>{outils[i]![0]}</span>
+                  <span class="case__valeur"><Icone size={18} strokeWidth={2.4} aria-hidden="true" /><span data-en={en}>{fr}</span></span>
+                </td>
+              );
+            })}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="bande bande--fond comparatif__suite" id="materiel" aria-labelledby="titre-materiel">
+    <div class="cadre">
+      <div class="tete-section">
+        <h2 id="titre-materiel" data-en="The hardware">Le matériel</h2>
+        <p class="chapo"><span data-en="Prices seen on 27 November 2026, VAT included, without delivery.">Prix relevés le 27 novembre 2026, TTC et hors livraison.</span> <a class="lien" href="index.html#materiel" data-en="Take the probe apart in 3D">Démonter la sonde en 3D</a></p>
+      </div>
+      <ul class="materiel" role="list">
+        {materiel.map((m) => (
+          <li>
+            {m.icone
+              ? <div class="materiel__photo materiel__photo--icone"><m.icone size={72} strokeWidth={1.2} aria-hidden="true" /></div>
+              : <div class="materiel__photo"><img src={`/assets/img/materiel/${m.photo}`} alt={m.nom} width={m.l} height={m.h} loading="lazy" decoding="async" /></div>}
+            <div class="materiel__texte">
+              <h3>{m.nom}</h3>
+              <p data-en={m.en}>{m.texte}</p>
+              <p class="materiel__prix" data-en={m.prixEn}>{m.prix}</p>
+            </div>
+            {m.liens.length > 0 && (
+              <div class="materiel__liens">
+                {m.liens.map(([nom, logo, url]) => (
+                  <a class="btn" href={url} target="_blank" rel="noopener noreferrer"><img src={`/assets/img/revendeurs/${logo}`} alt="" width="20" height="20" />{nom}</a>
+                ))}
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="bande" id="briques" aria-labelledby="titre-briques">
+    <div class="cadre">
+      <div class="tete-section">
+        <h2 id="titre-briques" data-en="The open source tools">Les logiciels libres</h2>
+        <p class="chapo" data-en="Each tool keeps its own licence and repository.">Chaque outil garde sa licence et son dépôt.</p>
+      </div>
+      <ul class="depots" role="list">
+        {briques.map((b) => (
+          <li>
+            <a href={b.url} target="_blank" rel="noopener noreferrer">
+              <span class="depots__logo"><img src={`/assets/img/tech/${b.logo}`} alt="" width="30" height="30" loading="lazy" /></span>
+              <strong>{b.nom}</strong>
+              <span class="depots__texte" data-en={b.en}>{b.texte}</span>
+              <span class="depots__licence">{b.licence}</span>
+              <ArrowUpRight size={20} aria-hidden="true" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Page>

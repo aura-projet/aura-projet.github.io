@@ -1,0 +1,55 @@
+---
+import Page from '../layouts/Page.astro';
+import '../styles/projet.css';
+import Parcours from '../components/Parcours';
+import { ArrowRight } from 'lucide-react';
+
+const situations = [
+  { image: 'inconnu', couleur: 'corail', titre: 'Un appareil inconnu', titreEn: 'An unknown device',
+    texte: 'Il se branche au réseau sans être dans notre liste. L’administrateur l’accepte ou le signale.', en: 'It joins the network without being on our list. The administrator accepts or reports it.', etat: 'En place', etatEn: 'Working', ton: 'ok' },
+  { image: 'borne', couleur: 'sarcelle', titre: 'Une borne Wi-Fi sauvage', titreEn: 'A rogue access point',
+    texte: 'La sonde capte une borne que personne n’a déclarée.', en: 'The probe picks up an access point nobody declared.', etat: 'En place', etatEn: 'Working', ton: 'ok' },
+  { image: 'partage', couleur: 'jaune', titre: 'Un partage de connexion', titreEn: 'A shared connection',
+    texte: 'Un poste quitte le réseau, une borne apparaît au même moment. AURA parle d’un partage probable.', en: 'A computer leaves the network and an access point appears at the same moment. AURA reports a probable hotspot.', etat: 'En test', etatEn: 'In testing', ton: 'warn' },
+  { image: 'switch', couleur: 'lavande', titre: 'Un switch non déclaré', titreEn: 'An undeclared switch',
+    texte: 'Plusieurs adresses arrivent derrière un seul port. Testé sur des données simulées pour l’instant.', en: 'Several addresses show up behind a single port. Tested on simulated data for now.', etat: 'Simulé', etatEn: 'Simulated', ton: 'warn' },
+];
+---
+<Page
+  rubrique="projet"
+  chemin="/le-projet.html"
+  titre="Le projet · AURA"
+  titreEn="The project · AURA"
+  description="Comment AURA passe d’un signal capté à une alerte claire, et les quatre situations que nous cherchons à repérer."
+  descriptionEn="How AURA goes from a captured signal to a clear alert, and the four situations we want to spot."
+>
+  <section class="cadre projet-tete" aria-labelledby="titre">
+    <h1 id="titre" data-en="From signal to alert">Du signal à l’alerte</h1>
+    <p class="chapo" data-en="A device connects, a Wi-Fi network appears. Follow the information up to the administrator’s screen.">Un appareil se branche, un Wi-Fi apparaît. Suivez l’information jusqu’à l’écran de l’administrateur.</p>
+  </section>
+
+  <section class="cadre" id="fonctionnement" aria-label="Fonctionnement" data-en-aria-label="How it works">
+    <Parcours client:load />
+  </section>
+
+  <section class="bande" aria-labelledby="titre-situations">
+    <div class="cadre">
+      <div class="tete-section"><h2 id="titre-situations" data-en="Four situations to spot">Quatre situations à repérer</h2></div>
+      <ul class="situations" role="list">
+        {situations.map((s) => (
+          <li class={`situation teinte-${s.couleur}`}>
+            <div class="plaque"><img src={`/assets/img/photos/${s.image}-g.webp`} srcset={`/assets/img/photos/${s.image}-p.webp 640w, /assets/img/photos/${s.image}-g.webp 1100w`} sizes="(max-width: 700px) 92vw, 580px" alt="" width="1100" height="824" loading="lazy" decoding="async" /></div>
+            <div class="situation__texte">
+              <h3 data-en={s.titreEn}>{s.titre}</h3>
+              <span class={`etat etat--${s.ton}`} data-en={s.etatEn}>{s.etat}</span>
+              <p data-en={s.en}>{s.texte}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p class="suite">
+        <a class="btn" href="comparatif.html"><span data-en="Compare with other tools">Comparer aux autres outils</span><ArrowRight size={18} aria-hidden="true" /></a>
+      </p>
+    </div>
+  </section>
+</Page>

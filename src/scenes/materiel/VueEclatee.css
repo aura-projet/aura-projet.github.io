@@ -1,0 +1,628 @@
+/* Vue éclatée du matériel. Couleurs et rayons : jetons de base.css. */
+.eclate {
+  container: eclate / inline-size;
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  color: var(--ink);
+}
+
+/* Une seule couleur pour les flèches, les icônes et les repères : l'accent du site. */
+.eclate-c-pi,
+.eclate-c-alfa,
+.eclate-c-alim,
+.eclate-c-vm {
+  --eclate-c: var(--accent);
+}
+
+.eclate button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.eclate button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Commande Assemblé / Démonté ---------- */
+.eclate-barre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+}
+
+.eclate-bascule {
+  display: inline-flex;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-2);
+  background: var(--surface);
+}
+
+.eclate-bascule-choix {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: calc(var(--r-2) - 3px);
+  background: transparent;
+  color: var(--ink-2);
+  font-weight: 550;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.eclate-bascule-choix:hover {
+  background: var(--surface-2);
+}
+
+.eclate-bascule-choix[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--sur-accent);
+}
+
+.eclate-aide {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 0.875rem;
+}
+
+/* ---------- Scène ---------- */
+.eclate-cadre {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.eclate-vue {
+  position: relative;
+  aspect-ratio: 5 / 4;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.eclate-toile,
+.eclate-traits,
+.eclate-flux,
+.eclate-pastilles {
+  position: absolute;
+  inset: 0;
+}
+
+.eclate-toile,
+.eclate-toile > div,
+.eclate-toile canvas {
+  touch-action: pan-y !important;
+}
+
+.eclate-toile canvas {
+  cursor: grab;
+  outline: none;
+}
+
+.eclate-toile canvas.eclate-saisi {
+  cursor: grabbing;
+}
+
+.eclate-traits {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.eclate-traits,
+.eclate-flux,
+.eclate-pastilles {
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.eclate--pret .eclate-traits,
+.eclate--pret .eclate-flux,
+.eclate--pret .eclate-pastilles {
+  opacity: 1;
+}
+
+.eclate-trait {
+  fill: none;
+  stroke: var(--eclate-c);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.eclate-trait[data-choisi] {
+  stroke-width: 2.25;
+}
+
+.eclate-pointe {
+  fill: var(--eclate-c);
+}
+
+/* Ce qui passe entre les éléments. */
+.eclate-puce {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px 3px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 0.75rem;
+  font-weight: 550;
+  line-height: 1.3;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+@container eclate (max-width: 559px) {
+  .eclate-puce {
+    gap: 3px;
+    padding: 2px 7px 2px 5px;
+    font-size: 0.6875rem;
+  }
+}
+
+.eclate-puce-fleche {
+  display: inline-flex;
+  color: var(--ink);
+}
+
+/* Pastilles numérotées : petits écrans seulement. */
+.eclate-pastille {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.eclate-pastille-num,
+.eclate-num {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--eclate-c);
+  color: var(--paper);
+  font-size: 0.875rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.eclate-pastille-num {
+  box-shadow: 0 0 0 2px var(--paper);
+}
+
+.eclate-pastille[data-choisi] .eclate-pastille-num {
+  box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--eclate-c);
+}
+
+/* ---------- Liste des éléments : onglets par défaut ---------- */
+.eclate-liste {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.eclate-element {
+  min-width: 0;
+}
+
+.eclate-etiquette {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-2);
+  background: var(--surface);
+  text-align: left;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.eclate-etiquette:hover {
+  background: var(--surface-2);
+}
+
+.eclate-etiquette[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--surface-2);
+}
+
+.eclate-num {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
+.eclate-nom {
+  min-width: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  font-stretch: 88%;
+  line-height: 1.2;
+}
+
+.eclate-ico,
+.eclate-role,
+.eclate-faits {
+  display: none;
+}
+
+.eclate-ico {
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--r-1);
+  background: color-mix(in srgb, var(--eclate-c) 16%, transparent);
+  color: var(--eclate-c);
+}
+
+.eclate-role {
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+/* ---------- Fiche de l'élément choisi ---------- */
+.eclate-fiche {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-height: 11.5rem;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.eclate-fiche p {
+  margin: 0;
+}
+
+.eclate-fiche-accueil {
+  color: var(--ink-3);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.eclate-fiche-tete {
+  display: grid;
+  gap: 4px;
+}
+
+.eclate-fiche-nom {
+  font-size: 1.125rem;
+  font-weight: 600;
+  font-stretch: 88%;
+}
+
+.eclate-fiche-role {
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.eclate-fiche-faits,
+.eclate-faits {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.eclate-fiche-faits {
+  display: grid;
+  gap: 6px;
+}
+
+.eclate-fiche-faits li,
+.eclate-faits li {
+  position: relative;
+  padding-left: 16px;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+.eclate-fiche-faits li::before,
+.eclate-faits li::before {
+  content: '';
+  position: absolute;
+  top: 0.55em;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--eclate-c);
+}
+
+.eclate-retour {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-2);
+  background: var(--surface);
+  font-weight: 550;
+}
+
+.eclate-retour:hover {
+  background: var(--surface-2);
+}
+
+/* ---------- Largeur moyenne : tablette ---------- */
+@container eclate (min-width: 560px) {
+  .eclate-vue {
+    aspect-ratio: 4 / 3;
+  }
+
+  .eclate-liste {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .eclate-fiche {
+    min-height: 8.5rem;
+  }
+}
+
+/* ---------- Grand écran : étiquettes autour de l'objet ---------- */
+@container eclate (min-width: 900px) {
+  .eclate-vue {
+    aspect-ratio: 2 / 1;
+  }
+
+  .eclate-pastilles {
+    display: none;
+  }
+
+  .eclate-liste {
+    position: absolute;
+    inset: 0;
+    display: block;
+    pointer-events: none;
+  }
+
+  .eclate-element {
+    position: absolute;
+    width: 236px;
+    pointer-events: auto;
+  }
+
+  .eclate-element[data-piece='pi'] { top: 3%; left: 0; }
+  .eclate-element[data-piece='alim'] { bottom: 4%; left: 0; }
+  .eclate-element[data-piece='vm'] { top: 3%; right: 0; }
+  .eclate-element[data-piece='alfa'] { bottom: 4%; right: 0; }
+
+  .eclate-etiquette {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 3px 11px;
+    min-height: 0;
+    padding: 10px 12px;
+    border-color: transparent;
+    background: transparent;
+  }
+
+  .eclate-etiquette:hover,
+  .eclate-etiquette[aria-pressed='true'] {
+    border-color: var(--line);
+    background: var(--surface);
+  }
+
+  .eclate-etiquette[aria-pressed='true'] {
+    border-color: var(--eclate-c);
+  }
+
+  .eclate-num {
+    display: none;
+  }
+
+  .eclate-ico {
+    display: grid;
+    grid-row: 1 / span 2;
+  }
+
+  .eclate-nom {
+    align-self: center;
+    min-height: 30px;
+    display: flex;
+    align-items: center;
+    font-size: 1rem;
+  }
+
+  .eclate-role {
+    display: block;
+    grid-column: 2;
+  }
+
+  /* À gauche, l'icône passe côté objet : le trait part d'elle. */
+  .eclate-element[data-piece='pi'] .eclate-etiquette,
+  .eclate-element[data-piece='alim'] .eclate-etiquette {
+    grid-template-columns: minmax(0, 1fr) auto;
+    text-align: right;
+  }
+
+  .eclate-element[data-piece='pi'] .eclate-ico,
+  .eclate-element[data-piece='alim'] .eclate-ico {
+    grid-column: 2;
+  }
+
+  .eclate-element[data-piece='pi'] .eclate-nom,
+  .eclate-element[data-piece='alim'] .eclate-nom {
+    grid-column: 1;
+    grid-row: 1;
+    justify-content: flex-end;
+  }
+
+  .eclate-element[data-piece='pi'] .eclate-role,
+  .eclate-element[data-piece='alim'] .eclate-role {
+    grid-column: 1;
+  }
+
+  /* Un élément est choisi : les autres étiquettes se réduisent à leur nom, sans trait. */
+  .eclate[data-choix] .eclate-etiquette[aria-pressed='false'] {
+    border-color: var(--line);
+    background: var(--surface);
+  }
+
+  .eclate[data-choix] .eclate-etiquette[aria-pressed='false'] .eclate-role {
+    display: none;
+  }
+
+  .eclate[data-choix] .eclate-trait:not([data-choisi]) {
+    visibility: hidden;
+  }
+
+  .eclate-fiche {
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 24px;
+    min-height: 4.75rem;
+  }
+
+  .eclate-fiche-accueil {
+    grid-column: 1 / -1;
+  }
+
+  .eclate-fiche-role {
+    display: none;
+  }
+
+  .eclate-fiche-faits {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, max-content);
+    gap: 28px;
+  }
+
+  .eclate-retour {
+    justify-self: end;
+  }
+}
+
+/* ---------- Sans WebGL ou sans script : une liste, tout le texte visible ---------- */
+.eclate--texte .eclate-barre,
+.eclate--texte .eclate-vue,
+.eclate--texte .eclate-fiche {
+  display: none;
+}
+
+.eclate--texte .eclate-liste {
+  position: static;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 24px 28px;
+  pointer-events: auto;
+}
+
+.eclate--texte .eclate-element {
+  position: static;
+  width: auto;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+
+.eclate.eclate--texte .eclate-element[data-piece] .eclate-etiquette {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 3px 11px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: default;
+}
+
+.eclate.eclate--texte .eclate-element[data-piece] .eclate-num {
+  display: none;
+}
+
+.eclate.eclate--texte .eclate-element[data-piece] .eclate-ico {
+  display: grid;
+  grid-column: 1;
+  grid-row: 1 / span 2;
+}
+
+.eclate.eclate--texte .eclate-element[data-piece] .eclate-nom {
+  display: flex;
+  align-items: center;
+  grid-column: 2;
+  grid-row: 1;
+  min-height: 30px;
+  justify-content: flex-start;
+  font-size: 1rem;
+}
+
+.eclate.eclate--texte .eclate-element[data-piece] .eclate-role {
+  display: block;
+  grid-column: 2;
+}
+
+.eclate--texte .eclate-faits {
+  display: grid;
+  gap: 6px;
+  padding-left: 41px;
+}
+
+@media (scripting: none) {
+  .eclate-barre,
+  .eclate-vue,
+  .eclate-fiche {
+    display: none;
+  }
+
+  .eclate .eclate-liste {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+    gap: 24px 28px;
+  }
+
+  .eclate .eclate-element {
+    position: static;
+    width: auto;
+  }
+
+  .eclate .eclate-role {
+    display: block;
+  }
+
+  .eclate .eclate-faits {
+    display: grid;
+    gap: 6px;
+    margin-top: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eclate-traits,
+  .eclate-flux,
+  .eclate-pastilles,
+  .eclate-etiquette,
+  .eclate-bascule-choix {
+    transition: none;
+  }
+}

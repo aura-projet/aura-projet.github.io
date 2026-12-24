@@ -1,0 +1,70 @@
+/* Vitrine AURA : couleurs, police et éléments communs. Voir DESIGN.md. */
+@font-face {
+  font-family: 'Instrument Sans';
+  src: url('/assets/fonts/instrument-sans-var.woff2') format('woff2');
+  font-weight: 400 700;
+  font-stretch: 75% 100%;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --paper: #0d0f14;
+  --night: #13161d;
+  --surface: #1a1e27;
+  --surface-2: #232835;
+  --line: #303646;
+  --ink: #f1f2f6;
+  --ink-2: #c3c7d2;
+  --ink-3: #a9aebc;
+  --accent: #b9a3ff;
+  --accent-fort: #cbbaff;
+  --sur-accent: #17121f;
+  --ok: #75dbad;
+  --warn: #ffb07c;
+  --bad: #ff9f9f;
+  --c-lavande: #a8b4ff;
+  --c-sarcelle: #6fd8cf;
+  --c-ciel: #86c5f0;
+  --c-jaune: #e2cf72;
+  --c-vert: #8edcb0;
+  --c-corail: #ff9d82;
+  --c-rose: #f4a6cf;
+  --c-violet: #c9adff;
+  --verre: rgb(22 26 35 / 0.78);
+
+  --r-1: 6px;
+  --r-2: 10px;
+  --r-3: 14px;
+  --bord: clamp(18px, 4vw, 48px);
+  --large: 1200px;
+  --section: clamp(72px, 9vw, 128px);
+  --barre-bas: 0px;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --paper: #f3f3f7;
+  --night: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #ebeaf2;
+  --line: #d3d2df;
+  --ink: #17161f;
+  --ink-2: #3f3d52;
+  --ink-3: #535169;
+  --accent: #6339c2;
+  --accent-fort: #5230a6;
+  --sur-accent: #ffffff;
+  --ok: #186545;
+  --warn: #8f430e;
+  --bad: #a52c3e;
+  --c-lavande: #3a49a8;
+  --c-sarcelle: #00676a;
+  --c-ciel: #145d91;
+  --c-jaune: #6a5800;
+  --c-vert: #1b6a44;
+  --c-corail: #ab3b26;
+  --c-rose: #9c2667;
+  --c-violet: #6b3fb4;
+  --verre: rgb(255 255 255 / 0.82);
+}

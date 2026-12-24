@@ -8,6 +8,28 @@ Rubriques : **Ajouté**, **Modifié**, **Corrigé**, **Supprimé**, **Sécurité
 
 ---
 
+## 2026-12-24 · Refonte complète, aux couleurs du dashboard
+
+### Ajouté
+
+- Vue éclatée en 3D du matériel sur l’accueil : Raspberry Pi, adaptateur Alfa, alimentation et VM se démontent, et une flèche explique le rôle de chacun.
+- Quatre écrans du dashboard en mode simulé, en version ordinateur et téléphone.
+- Photos d’ambiance réalistes générées par IA (baie, switch, borne cachée), signalées dans les mentions légales.
+- Barre de navigation flottante sur téléphone, comme sur le dashboard.
+- `DESIGN.md` : couleurs, police, boutons et règles pour les images.
+
+### Modifié
+
+- Toutes les pages passent sur Astro et partagent les mêmes couleurs, la même police (Instrument Sans) et un seul style de bouton violet. Les adresses `.html` ne changent pas.
+- La page Idées et support a des icônes, des couleurs par type de demande et une photo par rubrique.
+- Textes raccourcis sur toutes les pages.
+
+### Supprimé
+
+- Anciennes feuilles de style, polices, icônes, illustrations et scène three.js.
+- L’animation de la page Démo : `demo.html` renvoie vers l’accueil.
+- Captures de Xen Orchestra (adresse interne visible) et photo de switch issue d’une petite annonce.
+
 ## Refonte de l’accueil
 
 - La rubrique Démo cède la place aux technologies utilisées. L’accueil et la page du projet adoptent deux nouvelles polices, des commandes de thème plus lisibles et un drapeau pour la langue proposée.

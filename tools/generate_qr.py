@@ -8,7 +8,7 @@ Usage :
 Sorties dans site/assets/qr/ :
     <id>.svg       QR code vectoriel (affiches, site)
     <id>.png       QR code bitmap haute définition (Canva, Word, PowerPoint)
-    manifest.json  liste lue par la page qr.html
+    manifest.json  liste des QR codes générés
 
 Un QR code n'est créé que si la donnée existe : pas d'adresse support ou pas
 d'URL de réseau social dans la config, pas de QR code correspondant.

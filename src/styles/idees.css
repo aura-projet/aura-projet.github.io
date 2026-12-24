@@ -1,0 +1,16 @@
+/* Idées et support */
+.idees { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: clamp(32px, 4vw, 56px) clamp(32px, 6vw, 88px); align-items: start; padding-block: clamp(36px, 5vw, 72px) var(--section); }
+.idees__tete { align-self: center; }
+.idees .plaque { aspect-ratio: 16 / 10; }
+.idees__support h2 { margin: 26px 0 8px; font-size: 1.75rem; }
+.idees__support li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 14px; align-items: center; min-height: 58px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.idees__support li:last-child { border: 0; }
+.idees__support li svg { color: var(--teinte); }
+.idees__support a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; text-underline-offset: 4px; text-decoration-color: var(--ink-3); }
+.idees__support a:hover { text-decoration-color: currentColor; }
+@media (max-width: 860px) {
+  .idees { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-top: 20px; }
+  .idees__image { order: -1; }
+  .idees .plaque { aspect-ratio: 16 / 9; }
+  .idees__support { margin-top: 24px; }
+}

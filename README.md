@@ -18,9 +18,13 @@ Ce dépôt ne contient que le site, qui est public. Le code du projet (plugins
 NetAlertX, moteur de corrélation) est dans un dépôt séparé et privé.
 
 ```
-src/                         accueil Astro, journal React et styles
-site/                        autres pages HTML et ressources statiques
-  assets/data/config.json    mail de support, réseaux sociaux, questionnaire, adresse du site
+src/pages/                   une page Astro par adresse du site
+src/components/              composants React (écrans du dashboard, parcours, formulaire)
+src/scenes/materiel/         vue éclatée du matériel en 3D (three.js)
+src/styles/                  couleurs, éléments communs, puis un fichier par page
+site/                        images, police, QR codes, configuration
+  assets/data/config.json    mail de support, réseaux sociaux, adresse du site
+DESIGN.md                    règles de l'interface, à lire avant de la modifier
 tools/generate_qr.py         génère les QR codes à partir de config.json
 docs/site-web.md             documentation complète du site
 .github/workflows/pages.yml  publication automatique sur GitHub Pages
@@ -40,7 +44,7 @@ Avec Node.js 24 ou ultérieur, ouvrir <http://localhost:4321>.
 
 ## Modifier le site
 
-- Mail, réseaux sociaux, lien du questionnaire : `site/assets/data/config.json`,
+- Mail, réseaux sociaux : `site/assets/data/config.json`,
   puis régénérer les QR codes :
   ```bash
   pip install segno
@@ -50,7 +54,7 @@ Avec Node.js 24 ou ultérieur, ouvrir <http://localhost:4321>.
   code de la vitrine sur `main`.
 - Noter chaque changement dans `CHANGELOG.md`.
 
-Tout le détail (structure, questionnaire Framaforms, QR codes, sécurité) est
+Tout le détail (structure, formulaire, QR codes, sécurité) est
 dans [`docs/site-web.md`](docs/site-web.md).
 
 ## Règles

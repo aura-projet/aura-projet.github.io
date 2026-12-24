@@ -1,155 +1,95 @@
 ---
+import Page from '../layouts/Page.astro';
 import '../styles/accueil.css';
+import Reperage from '../components/Reperage';
+import VueEclatee from '../scenes/materiel/VueEclatee';
+import Ecrans from '../components/Ecrans';
+import { ArrowRight, Cpu } from 'lucide-react';
 
-const title = 'AURA · Repérer les appareils inconnus sur votre réseau';
-const description = 'AURA rapproche les observations du réseau filaire et du Wi-Fi 2,4 GHz. Projet tutoré de BUT Réseaux & Télécommunications à l’IUT de Valence.';
-const canonical = new URL('/', Astro.site);
-
-const links = [
-  ['index.html', 'Accueil'],
-  ['le-projet.html', 'Le projet'],
-  ['comparatif.html', 'Comparatif'],
-  ['faq.html', 'FAQ'],
-  ['equipe.html', 'Équipe'],
-];
-
-const institutions = [
-  { file: 'iut-valence', name: 'IUT de Valence', width: 420, height: 100, url: 'https://www.iut-valence.fr/' },
-  { file: 'but-rt', name: 'BUT Réseaux et Télécommunications', width: 420, height: 99, url: 'https://www.iut-valence.fr/nos-formations/b-u-t-/b-u-t-rt/b-u-t-reseaux-informatiques-et-telecommunications-776398.kjsp' },
-  { file: 'uga', name: 'Université Grenoble Alpes', width: 360, height: 240, url: 'https://www.univ-grenoble-alpes.fr/' },
-  { file: 'greta', name: 'GRETA Ardèche Drôme', width: 360, height: 156, url: 'https://greta-ardechedrome.fr/' },
-];
-
-const technologies = [
-  { name: 'NetAlertX', role: 'Inventaire du réseau filaire', image: 'netalertx.svg' },
-  { name: 'Kismet', role: 'Observation Wi-Fi 2,4 GHz', image: 'kismet.svg' },
-  { name: 'Raspberry Pi', role: 'Support de la sonde Wi-Fi', image: 'raspberrypi.svg' },
-  { name: 'Python', role: 'Collecte et corrélation', image: 'python.png' },
-  { name: 'FastAPI', role: 'API de supervision', image: 'fastapi.svg' },
-  { name: 'SQLite', role: 'Référentiel et historique', image: 'sqlite.svg', wordmark: true },
+const briques = [
+  { nom: 'NetAlertX', role: 'Appareils du réseau filaire', en: 'Devices on the wired network', image: 'netalertx.svg' },
+  { nom: 'Kismet', role: 'Écoute du Wi-Fi 2,4 GHz', en: 'Listening to 2.4 GHz Wi-Fi', image: 'kismet.svg' },
+  { nom: 'Raspberry Pi', role: 'Support de la sonde', en: 'Runs the probe', image: 'raspberrypi.svg' },
+  { nom: 'Python', role: 'Règles et corrélation', en: 'Rules and correlation', image: 'python.png' },
+  { nom: 'FastAPI', role: 'Serveur du tableau de bord', en: 'Dashboard server', image: 'fastapi.svg' },
+  { nom: 'SQLite', role: 'Historique', en: 'History', image: 'sqlite.svg', large: true },
 ];
 ---
-<!doctype html>
-<html lang="fr">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="referrer" content="strict-origin-when-cross-origin" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    <meta name="theme-color" content="#070e20" />
-    <link rel="canonical" href={canonical} />
-    <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
-    <meta property="og:image" content={new URL('assets/img/og-refonte.png', canonical)} />
-    <meta name="twitter:card" content="summary_large_image" />
-    <link rel="stylesheet" href="/assets/css/identite.css" />
-    <script is:inline src="/assets/js/boot.js"></script>
-    <script is:inline src="/assets/js/main.js" defer></script>
-    <script is:inline src="/assets/js/i18n.js" defer></script>
-    <script is:inline src="/assets/js/constellation.js" defer></script>
-  </head>
-  <body>
-    <a class="skip" href="#contenu">Aller au contenu</a>
-
-    <header class="site-header" id="nav">
-      <div class="conteneur site-header__inner">
-        <a class="site-header__brand" href="index.html" aria-label="AURA, accueil">
-          <img class="logo-clair" src="assets/img/logo.svg" alt="" width="28" height="28" />
-          <img class="logo-sombre" src="assets/img/logo-sombre.svg" alt="" width="28" height="28" />
-          <span>AURA</span>
-        </a>
-        <button class="site-header__burger" id="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Ouvrir le menu">
-          <span></span><span></span>
-        </button>
-        <nav class="site-header__links" id="menu" aria-label="Navigation principale">
-          {links.map(([href, label]) => (
-            <a href={href} aria-current={href === 'index.html' ? 'page' : undefined}>{label}</a>
-          ))}
-          <a class="site-header__suggest" href="suggestions.html">Proposer une idée</a>
-          <a class="nav__login site-header__login" href="connexion.html">Connexion</a>
-        </nav>
-        <div class="site-header__tools">
-          <button class="nav__tool" id="theme-toggle" type="button" aria-pressed="false" aria-label="Activer le thème clair" title="Activer le thème clair">
-            <span class="icon-papi icon-sun theme-light" aria-hidden="true"></span>
-            <span class="icon-papi icon-moon theme-dark" aria-hidden="true"></span>
-            <span class="theme-label" aria-hidden="true">Clair</span>
-          </button>
-          <button class="nav__tool" id="lang-toggle" type="button" aria-label="Switch to English" title="Switch to English">
-            <img class="flag-gb" src="/assets/img/flags/gb.svg" alt="" width="24" height="18" />
-            <img class="flag-fr" src="/assets/img/flags/fr.svg" alt="" width="24" height="18" />
-          </button>
-        </div>
+<Page
+  rubrique="accueil"
+  chemin="/"
+  titre="AURA · Repérer les appareils inconnus sur votre réseau"
+  titreEn="AURA · Spot unknown devices on your network"
+  description="AURA surveille le réseau filaire et le Wi-Fi 2,4 GHz d’une petite entreprise et signale les appareils inconnus. Projet tutoré de BUT3 Réseaux & Télécommunications à Valence."
+  descriptionEn="AURA watches the wired network and 2.4 GHz Wi-Fi of a small business and flags unknown devices. Student project, BUT Networks & Telecommunications, Valence."
+>
+  <div class="ouverture-sombre">
+  <section class="heros" aria-labelledby="titre">
+    <div class="heros__photo">
+      <div class="heros__cadre">
+        <img src="/assets/img/photos/accueil-g.webp" srcset="/assets/img/photos/accueil-p.webp 800w, /assets/img/photos/accueil-g.webp 1280w" sizes="(max-width: 860px) 160vw, 82vw" alt="Baie réseau : la sonde AURA est posée sur un switch, un câble violet est branché au milieu" data-en-alt="Network cabinet: the AURA probe sits on a switch, with a violet cable plugged in the middle" width="1280" height="718" fetchpriority="high" />
+        <Reperage client:load />
       </div>
-    </header>
-
-    <canvas id="constellation" aria-hidden="true"></canvas>
-    <main id="contenu" tabindex="-1">
-      <section class="hero conteneur" id="top" aria-labelledby="titre-accueil">
-        <div class="hero__texte">
-          <p class="hero__perimetre">Réseau filaire et Wi-Fi 2,4 GHz</p>
-          <h1 id="titre-accueil">Repérer les appareils inconnus sur votre réseau</h1>
-          <p class="hero__resume">AURA rapproche ce qui se connecte au réseau filaire et ce que la sonde capte en Wi‑Fi, sans agent sur les postes.</p>
-          <div class="hero__actions">
-            <a class="bouton bouton--principal" href="le-projet.html"><span>Découvrir le projet</span><span class="icon-papi icon-arrow" aria-hidden="true"></span></a>
-            <a class="bouton" href="#technologies">Voir les technologies</a>
-          </div>
-        </div>
-        <figure class="apercu">
-          <img
-            src="/assets/img/dashboard-supervision-1440.webp"
-            srcset="/assets/img/dashboard-supervision-760.webp 760w, /assets/img/dashboard-supervision-1440.webp 1440w"
-            sizes="(max-width: 900px) calc(100vw - 48px), 640px"
-            alt="Écran de supervision d’AURA : la liste des appareils à gauche, le graphe du réseau à droite, les appareils en alerte entourés d’orange."
-            width="1440"
-            height="810"
-          />
-          <figcaption>Écran de supervision, en mode démonstration avec des données simulées.</figcaption>
-        </figure>
-      </section>
-
-      <section class="technologies" id="technologies" aria-labelledby="titre-technologies">
-        <div class="conteneur">
-          <h2 id="titre-technologies">Les technologies derrière AURA</h2>
-          <ul class="technologies__liste" id="probleme" role="list">
-            {technologies.map(({ name, role, image, wordmark }) => (
-              <li>
-                <div class:list={['technologies__marque', { 'technologies__marque--large': wordmark }]}>
-                  <img src={`/assets/img/tech/${image}`} alt="" width={wordmark ? 56 : 32} height="32" loading="lazy" />
-                </div>
-                <div><h3>{name}</h3><p>{role}</p></div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section class="etablissements" aria-label="Établissements">
-        <div class="conteneur">
-          <p>Projet tutoré BUT3 Réseaux &amp; Télécommunications, parcours cybersécurité · IUT de Valence, Université Grenoble Alpes · 2026–2027</p>
-          <ul class="etablissements__logos" role="list">
-            {institutions.map(({ file, name, width, height, url }) => (
-              <li><a href={url} target="_blank" rel="noopener noreferrer" title={`${name} (nouvel onglet)`}><img src={`assets/img/brand/${file}-256.webp`} alt={name} width={width} height={height} loading="lazy" decoding="async" /></a></li>
-            ))}
-          </ul>
-        </div>
-      </section>
-    </main>
-
-    <footer class="site-footer">
-      <div class="conteneur site-footer__inner">
-        <p>AURA · Analyse Unifiée du Réseau et des Antennes</p>
-        <nav aria-label="Liens de pied de page">
-          <a href="suggestions.html">Améliorations et suggestions</a>
-          <a href="faq.html">Questions fréquentes</a>
-          <a href="mentions-legales.html">Mentions légales</a>
-          <a href="mentions-legales.html#confidentialite">Confidentialité</a>
-        </nav>
-        <p class="site-footer__note">Sans mesure d’audience</p>
+    </div>
+    <div class="cadre heros__texte">
+      <h1 id="titre" data-en="See what connects to your network">Voyez ce qui se branche chez vous</h1>
+      <p class="chapo" data-en="AURA watches a small business’s wired network and the 2.4&nbsp;GHz Wi-Fi around it. When an unknown device shows up, you get an alert.">AURA surveille le réseau filaire d’une petite entreprise et le Wi-Fi 2,4&nbsp;GHz autour. Un appareil inconnu arrive, vous recevez une alerte.</p>
+      <div class="actions">
+        <a class="btn btn--fort" href="le-projet.html"><span data-en="See how it works">Voir comment ça marche</span><ArrowRight size={18} aria-hidden="true" /></a>
+        <a class="btn" href="#materiel"><Cpu size={18} aria-hidden="true" /><span data-en="Take the probe apart">Démonter la sonde</span></a>
       </div>
-    </footer>
-  </body>
-</html>
+    </div>
+  </section>
+  </div>
+
+  <section class="bande bande--fond" id="console" aria-labelledby="titre-console">
+    <div class="cadre">
+      <div class="tete-section">
+        <h2 id="titre-console" data-en="The AURA dashboard">Le tableau de bord AURA</h2>
+        <p class="chapo" data-en="Four screens from the real interface, in demonstration mode with simulated data.">Quatre écrans de la vraie interface, en mode démonstration avec des données simulées.</p>
+      </div>
+      <Ecrans client:visible />
+    </div>
+  </section>
+
+  <section class="bande" id="materiel" aria-labelledby="titre-materiel">
+    <div class="cadre">
+      <div class="tete-section">
+        <h2 id="titre-materiel" data-en="What AURA is made of">De quoi AURA est fait</h2>
+        <p class="chapo" data-en="A Raspberry Pi, a Wi-Fi antenna, a power supply and a virtual machine. Take them apart to see what each one does.">Un Raspberry Pi, une antenne Wi-Fi, une alimentation et une machine virtuelle. Démontez l’ensemble pour voir le rôle de chacun.</p>
+      </div>
+      <VueEclatee client:visible />
+    </div>
+  </section>
+
+  <section class="bande bande--fond" id="technologies" aria-labelledby="titre-technologies">
+    <div class="cadre briques">
+      <div>
+        <h2 id="titre-technologies" data-en="Built on open source">Construit sur du logiciel libre</h2>
+        <p class="chapo" data-en="We connect tools that already work, and write what links the wired network to Wi-Fi.">Nous relions des outils qui marchent déjà, et nous écrivons ce qui rapproche le filaire et le Wi-Fi.</p>
+        <p class="briques__suite"><a class="lien" href="comparatif.html#briques" data-en="Licences and repositories">Licences et dépôts</a></p>
+      </div>
+      <ul class="briques__liste" role="list">
+        {briques.map(({ nom, role, en, image, large }) => (
+          <li>
+            <span class="briques__logo"><img src={`/assets/img/tech/${image}`} alt="" width={large ? 52 : 30} height="30" loading="lazy" /></span>
+            <span><strong>{nom}</strong><span data-en={en}>{role}</span></span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="bande invitation" aria-labelledby="titre-invitation">
+    <div class="cadre">
+      <a class="invitation__carte" href="suggestions.html">
+        <span class="invitation__texte">
+          <span class="invitation__titre" role="heading" aria-level="2" id="titre-invitation" data-en="Something missing?">Il manque quelque chose ?</span>
+          <span data-en="An idea, a question, a problem on the site: write to the team.">Une idée, une question, un problème sur le site : écrivez à l’équipe.</span>
+          <span class="btn btn--fort"><span data-en="Write to us">Nous écrire</span><ArrowRight size={18} aria-hidden="true" /></span>
+        </span>
+        <span class="plaque"><img src="/assets/img/photos/idees-g.webp" srcset="/assets/img/photos/idees-p.webp 640w, /assets/img/photos/idees-g.webp 1100w" sizes="(max-width: 860px) 92vw, 460px" alt="" width="1100" height="824" loading="lazy" decoding="async" /></span>
+      </a>
+    </div>
+  </section>
+</Page>

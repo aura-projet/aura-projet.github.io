@@ -1,0 +1,75 @@
+---
+import Page from '../layouts/Page.astro';
+import '../styles/connexion.css';
+import { ArrowLeft, KeyRound, LockKeyhole, MailCheck, ShieldCheck, UserPlus } from 'lucide-react';
+
+const etapes = [
+  { icone: UserPlus, couleur: 'lavande', fr: 'Vous demandez un compte', en: 'You request an account' },
+  { icone: MailCheck, couleur: 'sarcelle', fr: 'Nous le créons et vous écrivons', en: 'We create it and write to you' },
+  { icone: KeyRound, couleur: 'jaune', fr: 'Vous vous connectez ici', en: 'You log in here' },
+];
+---
+<Page
+  rubrique="connexion"
+  chemin="/connexion.html"
+  titre="Connexion · AURA"
+  titreEn="Log in · AURA"
+  description="Connexion au tableau de bord AURA, en version bêta. Demande de compte et mot de passe oublié."
+  descriptionEn="Log in to the AURA dashboard, in beta. Account request and forgotten password."
+>
+  <section class="cadre cx" aria-labelledby="titre">
+    <div class="cx__tete">
+      <h1 id="titre" data-en="Dashboard access">Accès au tableau de bord</h1>
+      <p class="chapo" data-en="AURA is in beta: we create accounts by hand. The server is not open to the Internet yet, so logging in from here stays closed for now.">AURA est en bêta : nous créons les comptes à la main. Le serveur n’est pas encore ouvert sur Internet, la connexion depuis ce site reste donc fermée pour l’instant.</p>
+      <div class="plaque"><img src="/assets/img/photos/connexion-g.webp" srcset="/assets/img/photos/connexion-p.webp 640w, /assets/img/photos/connexion-g.webp 1100w" sizes="(max-width: 860px) 92vw, 500px" alt="" width="1100" height="824" fetchpriority="high" /></div>
+      <ol class="cx-etapes" role="list">
+        {etapes.map(({ icone: Icone, couleur, fr, en }) => <li class={`teinte-${couleur}`}><Icone size={22} aria-hidden="true" /><span data-en={en}>{fr}</span></li>)}
+      </ol>
+    </div>
+
+    <div class="cx__carte">
+      <section class="cx-volet" id="volet-connexion" aria-labelledby="titre-connexion">
+        <h2 id="titre-connexion" data-en="Log in">Connexion</h2>
+        <form class="cx-form" id="form-connexion" method="post" novalidate>
+          <div class="cx-champ"><label for="cx-email" data-en="Email address">Adresse e-mail</label><input id="cx-email" name="email" type="email" autocomplete="username" aria-describedby="cx-email-erreur" required maxlength="254" spellcheck="false" /><p class="cx-erreur" id="cx-email-erreur"></p></div>
+          <div class="cx-champ"><label for="cx-mdp" data-en="Password">Mot de passe</label><input id="cx-mdp" name="password" type="password" autocomplete="current-password" aria-describedby="cx-mdp-erreur" required maxlength="128" /><p class="cx-erreur" id="cx-mdp-erreur"></p></div>
+          <button class="btn btn--fort" type="submit" id="cx-envoyer" data-en="Log in">Se connecter</button>
+          <p class="cx-statut" id="cx-statut" role="status"></p>
+        </form>
+        <p class="cx-liens"><a class="btn" href="#volet-demande" data-volet="demande" data-en="Request an account">Demander un compte</a><a class="btn" href="#volet-oubli" data-volet="oubli" data-en="Forgotten password">Mot de passe oublié</a></p>
+        <p class="cx-note"><LockKeyhole size={18} aria-hidden="true" /><span data-en="Your login goes straight to the AURA server over HTTPS. This site neither reads nor keeps it.">Vos identifiants partent directement au serveur AURA, en HTTPS. Ce site ne les lit pas et ne les garde pas.</span></p>
+      </section>
+
+      <section class="cx-volet" id="volet-demande" aria-labelledby="titre-demande">
+        <button class="cx-retour" type="button" data-volet="connexion" hidden><ArrowLeft size={18} aria-hidden="true" /><span data-en="Back">Retour</span></button>
+        <h2 id="titre-demande" data-en="Request an account">Demander un compte</h2>
+        <form class="cx-form" id="form-demande" novalidate>
+          <div class="cx-champ"><label for="dm-nom" data-en="First and last name">Nom et prénom</label><input id="dm-nom" name="nom" type="text" autocomplete="name" aria-describedby="dm-nom-erreur" required maxlength="80" /><p class="cx-erreur" id="dm-nom-erreur"></p></div>
+          <div class="cx-champ"><label for="dm-email" data-en="Email address, so we can reply">Adresse e-mail, pour vous répondre</label><input id="dm-email" name="email" type="email" autocomplete="email" aria-describedby="dm-email-erreur" required maxlength="254" spellcheck="false" /><p class="cx-erreur" id="dm-email-erreur"></p></div>
+          <div class="cx-champ"><label for="dm-structure" data-en="Organisation (optional)">Structure (facultatif)</label><input id="dm-structure" name="structure" type="text" autocomplete="organization" aria-describedby="dm-structure-erreur" maxlength="80" /><p class="cx-erreur" id="dm-structure-erreur"></p></div>
+          <div class="cx-champ"><label for="dm-besoin" data-en="What you need (optional)">Votre besoin (facultatif)</label><textarea id="dm-besoin" name="besoin" rows="3" maxlength="600" aria-describedby="dm-besoin-erreur"></textarea><p class="cx-erreur" id="dm-besoin-erreur"></p></div>
+          <div class="cx-champ"><label for="dm-captcha" id="dm-captcha-q">Vérification anti-robot</label><div class="cx-captcha"><input id="dm-captcha" type="text" inputmode="numeric" autocomplete="off" maxlength="3" aria-describedby="dm-captcha-erreur" /><button class="btn" type="button" data-captcha-nouveau="dm" data-en="Another sum">Autre calcul</button></div><p class="cx-erreur" id="dm-captcha-erreur"></p></div>
+          <div class="cx-pot" aria-hidden="true"><label for="dm-site">Site web</label><input id="dm-site" type="text" tabindex="-1" autocomplete="off" /></div>
+          <div class="cx-champ cx-accord"><input id="dm-accord" type="checkbox" aria-describedby="dm-accord-erreur" /><label for="dm-accord" data-en="I agree that my email address is used only to handle this request.">J’accepte que mon adresse e-mail serve uniquement à traiter cette demande.</label><p class="cx-erreur" id="dm-accord-erreur"></p></div>
+          <button class="btn btn--fort" type="submit" id="dm-envoyer" data-en="Send the request">Envoyer la demande</button>
+          <p class="cx-statut" id="dm-statut" role="status"></p>
+        </form>
+      </section>
+
+      <section class="cx-volet" id="volet-oubli" aria-labelledby="titre-oubli">
+        <button class="cx-retour" type="button" data-volet="connexion" hidden><ArrowLeft size={18} aria-hidden="true" /><span data-en="Back">Retour</span></button>
+        <h2 id="titre-oubli" data-en="Forgotten password">Mot de passe oublié</h2>
+        <p class="cx-intro" data-en="Support generates a new password and sends it to the address of your account.">Le support génère un nouveau mot de passe et l’envoie à l’adresse de votre compte.</p>
+        <form class="cx-form" id="form-oubli" novalidate>
+          <div class="cx-champ"><label for="ob-email" data-en="Email address of the account">Adresse e-mail du compte</label><input id="ob-email" name="email" type="email" autocomplete="email" aria-describedby="ob-email-erreur" required maxlength="254" spellcheck="false" /><p class="cx-erreur" id="ob-email-erreur"></p></div>
+          <div class="cx-champ"><label for="ob-captcha" id="ob-captcha-q">Vérification anti-robot</label><div class="cx-captcha"><input id="ob-captcha" type="text" inputmode="numeric" autocomplete="off" maxlength="3" aria-describedby="ob-captcha-erreur" /><button class="btn" type="button" data-captcha-nouveau="ob" data-en="Another sum">Autre calcul</button></div><p class="cx-erreur" id="ob-captcha-erreur"></p></div>
+          <div class="cx-pot" aria-hidden="true"><label for="ob-site">Site web</label><input id="ob-site" type="text" tabindex="-1" autocomplete="off" /></div>
+          <button class="btn btn--fort" type="submit" id="ob-envoyer" data-en="Request a new password">Demander un nouveau mot de passe</button>
+          <p class="cx-statut" id="ob-statut" role="status"></p>
+        </form>
+        <p class="cx-note"><ShieldCheck size={18} aria-hidden="true" /><span data-en="We never say whether an account exists for an address.">Nous n’indiquons jamais si un compte existe pour une adresse.</span></p>
+      </section>
+    </div>
+  </section>
+  <script is:inline src="/assets/js/connexion.js" defer></script>
+</Page>

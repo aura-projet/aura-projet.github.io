@@ -1,0 +1,134 @@
+---
+import '../styles/base.css';
+import '../styles/commun.css';
+import { Ellipsis, Languages, Moon, Sun } from 'lucide-react';
+import { etablissements, rubriques, type CleRubrique } from '../lib/site';
+
+interface Props {
+  titre: string;
+  titreEn: string;
+  description: string;
+  descriptionEn: string;
+  rubrique: CleRubrique;
+  chemin: string;
+  sansIndex?: boolean;
+}
+const { titre, titreEn, description, descriptionEn, rubrique, chemin, sansIndex = false } = Astro.props;
+const canonique = new URL(chemin, Astro.site);
+const barre = rubriques.filter((r) => ['accueil', 'projet', 'comparatif', 'idees'].includes(r.cle));
+const plus = rubriques.filter((r) => ['faq', 'equipe', 'connexion'].includes(r.cle));
+const couleur = rubriques.find((r) => r.cle === rubrique)?.couleur ?? 'lavande';
+const courts: Record<string, [string, string]> = { projet: ['Projet', 'Project'], idees: ['Idées', 'Ideas'], comparatif: ['Comparatif', 'Compare'] };
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title data-en={titreEn}>{titre}</title>
+    <meta name="description" content={description} data-en-content={descriptionEn} />
+    <meta name="theme-color" content="#0d0f14" />
+    {sansIndex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonique} />
+    <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png" />
+    <link rel="preload" href="/assets/fonts/instrument-sans-var.woff2" as="font" type="font/woff2" crossorigin />
+    <meta property="og:title" content={titre} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonique} />
+    <meta property="og:image" content={new URL('/assets/img/og-vitrine.jpg', Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline src="/assets/js/boot.js"></script>
+    <script is:inline src="/assets/js/preferences.js" defer></script>
+  </head>
+  <body data-rubrique={rubrique} class={`teinte-${couleur}`}>
+    <a class="evitement" href="#contenu" data-en="Skip to content">Aller au contenu</a>
+
+    <header class="tete" id="tete">
+      <div class="cadre tete__rang">
+        <a class="marque" href="index.html" aria-label="AURA, accueil" data-en-aria-label="AURA, home">
+          <img class="logo-clair" src="/assets/img/logo.svg" alt="" width="30" height="30" />
+          <img class="logo-sombre" src="/assets/img/logo-sombre.svg" alt="" width="30" height="30" />
+          <span>AURA</span>
+        </a>
+        <nav class="tete__liens" aria-label="Navigation principale" data-en-aria-label="Main navigation">
+          {rubriques.map(({ cle, href, fr, en, icone: Icone, couleur }) => (
+            <a href={href} class={`lien-nav teinte-${couleur}`} aria-current={cle === rubrique ? 'page' : undefined}>
+              <Icone size={17} strokeWidth={2} aria-hidden="true" />
+              <span data-en={en}>{fr}</span>
+            </a>
+          ))}
+        </nav>
+        <div class="tete__outils">
+          <button class="outil" type="button" data-action="theme" aria-label="Passer au thème clair">
+            <Sun className="outil__soleil" size={18} aria-hidden="true" />
+            <Moon className="outil__lune" size={18} aria-hidden="true" />
+          </button>
+          <button class="outil outil--langue" type="button" data-action="langue" aria-label="Switch to English">
+            <span class="outil__fr">EN</span><span class="outil__en">FR</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="contenu" tabindex="-1">
+      <slot />
+    </main>
+
+    <footer class="pied">
+      <div class="cadre">
+        <ul class="pied__logos" role="list">
+          {etablissements.map(({ fichier, nom, l, h, url }) => (
+            <li>
+              <a href={url} target="_blank" rel="noopener noreferrer" title={`${nom} (nouvel onglet)`} data-en-title={`${nom} (new tab)`}>
+                <img src={`/assets/img/brand/${fichier}-256.webp`} alt={nom} width={l} height={h} loading="lazy" decoding="async" />
+              </a>
+            </li>
+          ))}
+        </ul>
+        <div class="pied__rang">
+          <p data-en="AURA, a student project for the third year of the BUT Networks &amp; Telecommunications in Valence, 2026-2027.">AURA, projet tutoré de BUT3 Réseaux &amp; Télécommunications à Valence, 2026-2027.</p>
+          <nav aria-label="Liens de pied de page" data-en-aria-label="Footer links">
+            <a href="mentions-legales.html" data-en="Legal notice">Mentions légales</a>
+            <a href="mentions-legales.html#confidentialite" data-en="Privacy">Confidentialité</a>
+            <a href="https://github.com/aura-projet" target="_blank" rel="noopener noreferrer">GitHub</a>
+          </nav>
+        </div>
+      </div>
+    </footer>
+
+    <div class="voile" id="voile" hidden></div>
+    <nav class="barre" aria-label="Navigation" id="barre">
+      <div class="barre__plus" id="barre-plus" hidden>
+        {plus.map(({ cle, href, fr, en, icone: Icone, couleur }) => (
+          <a href={href} class={`teinte-${couleur}`} aria-current={cle === rubrique ? 'page' : undefined}>
+            <Icone size={22} strokeWidth={1.9} aria-hidden="true" />
+            <span data-en={en}>{fr}</span>
+          </a>
+        ))}
+        <button type="button" data-action="theme" class="teinte-jaune">
+          <Sun size={22} strokeWidth={1.9} aria-hidden="true" />
+          <span data-theme-nom>Thème clair</span>
+        </button>
+        <button type="button" data-action="langue" class="teinte-ciel">
+          <Languages size={22} strokeWidth={1.9} aria-hidden="true" />
+          <span data-en="Français">English</span>
+        </button>
+      </div>
+      <div class="barre__rang">
+        {barre.map(({ cle, href, fr, en, icone: Icone, couleur }) => (
+          <a href={href} class={`teinte-${couleur}`} aria-current={cle === rubrique ? 'page' : undefined}>
+            <Icone size={22} strokeWidth={1.9} aria-hidden="true" />
+            <span data-en={courts[cle]?.[1] ?? en}>{courts[cle]?.[0] ?? fr}</span>
+          </a>
+        ))}
+        <button type="button" id="barre-bouton" aria-expanded="false" aria-controls="barre-plus" class="teinte-violet" data-actif={plus.some((r) => r.cle === rubrique) ? '' : undefined}>
+          <Ellipsis size={22} strokeWidth={1.9} aria-hidden="true" />
+          <span data-en="More">Plus</span>
+        </button>
+      </div>
+    </nav>
+  </body>
+</html>

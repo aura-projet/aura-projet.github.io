@@ -1,0 +1,15 @@
+---
+import Page from '../layouts/Page.astro';
+import '../styles/perdu.css';
+import { House } from 'lucide-react';
+---
+<Page rubrique="accueil" chemin="/404.html" sansIndex titre="Page introuvable · AURA" titreEn="Page not found · AURA" description="Cette page n’existe pas ou a changé d’adresse." descriptionEn="This page does not exist or has moved.">
+  <section class="cadre perdu" aria-labelledby="titre">
+    <div>
+      <h1 id="titre" data-en="Page unplugged">Page débranchée</h1>
+      <p class="chapo" data-en="This address does not exist, or no longer does.">Cette adresse n’existe pas, ou plus.</p>
+      <div class="actions"><a class="btn btn--fort" href="/index.html"><House size={18} aria-hidden="true" /><span data-en="Back to home">Revenir à l’accueil</span></a></div>
+    </div>
+    <div class="plaque"><img src="/assets/img/photos/perdu-g.webp" alt="" width="1100" height="824" /></div>
+  </section>
+</Page>

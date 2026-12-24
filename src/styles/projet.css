@@ -1,0 +1,14 @@
+/* Le projet */
+.projet-tete { padding-block: clamp(36px, 5vw, 72px) clamp(28px, 4vw, 48px); }
+.situations { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(36px, 5vw, 64px) clamp(20px, 3vw, 40px); }
+.situation .plaque { aspect-ratio: 16 / 10; }
+.situation__texte { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; align-items: center; padding-top: 18px; }
+.situation__texte p { grid-column: 1 / -1; color: var(--ink-2); max-width: 34rem; }
+.situation h3 { font-size: 1.375rem; }
+.etat { display: inline-flex; align-items: center; gap: 8px; font-size: 0.9375rem; font-weight: 600; color: var(--ton); }
+.etat::before { content: ''; width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--ton); }
+.etat--ok { --ton: var(--ok); }
+.etat--ok::before { background: var(--ton); }
+.etat--warn { --ton: var(--warn); }
+.suite { margin-top: clamp(40px, 5vw, 64px); }
+@media (max-width: 700px) { .situations { grid-template-columns: 1fr; } }

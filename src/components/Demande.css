@@ -1,0 +1,42 @@
+.demande { display: grid; gap: 26px; }
+.demande__types { padding: 0; border: 0; min-width: 0; }
+.demande__types legend { padding: 0; margin-bottom: 14px; font-weight: 600; font-size: 1.1875rem; }
+.demande__types > div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.demande__types label { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 26px; min-height: 132px; padding: 18px; border-radius: var(--r-3); background: color-mix(in srgb, var(--teinte) 17%, var(--surface)); border: 2px solid transparent; font-size: 1.125rem; font-weight: 600; line-height: 1.2; cursor: pointer; transition: background-color 160ms ease, color 160ms ease, transform 160ms ease; }
+.demande__types input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.demande__types svg { color: var(--teinte); }
+.demande__types label:hover { background: color-mix(in srgb, var(--teinte) 28%, var(--surface)); }
+.demande__types label:active { transform: scale(0.985); }
+.demande__types label:has(:checked) { background: var(--teinte); color: var(--paper); }
+.demande__types label:has(:checked) svg { color: var(--paper); }
+.demande__types label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+.demande__coche { position: absolute; top: 18px; right: 16px; opacity: 0; }
+:has(:checked) > .demande__coche { opacity: 1; }
+
+.demande__champ { display: grid; gap: 8px; }
+.demande__champ > label { font-weight: 600; }
+.demande__champ > label > span { color: var(--ink-2); font-weight: 400; }
+.demande textarea, .demande input:not([type='radio'], [type='checkbox']) { width: 100%; min-height: 50px; padding: 13px 15px; border: 1px solid var(--ink-3); border-radius: var(--r-2); background: var(--paper); color: var(--ink); transition: border-color 140ms ease; }
+.demande textarea { resize: vertical; line-height: 1.5; }
+.demande ::placeholder { color: var(--ink-3); opacity: 1; }
+.demande textarea:focus, .demande input:focus { border-color: var(--teinte); }
+.demande [aria-invalid='true'] { border-color: var(--bad); }
+.demande .demande__calcul { max-width: 130px; }
+.demande__accord { display: grid; grid-template-columns: 24px 1fr; gap: 12px; align-items: start; }
+.demande__champ > .demande__accord > span { color: var(--ink); }
+.demande__accord input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--accent); }
+.demande__aide { color: var(--ink-2); font-size: 0.9375rem; }
+.demande__erreur { display: flex; align-items: center; gap: 8px; color: var(--bad); font-size: 0.9375rem; font-weight: 500; }
+.demande__piege { position: absolute; left: -9999px; }
+.demande__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.demande__etat { font-weight: 500; }
+.demande__etat:empty { display: none; }
+.demande__etat[data-ton='ok'] { color: var(--ok); }
+.demande__etat[data-ton='bad'] { color: var(--bad); }
+@media (max-width: 480px) {
+  .demande__types > div { gap: 8px; }
+  .demande__types label { min-height: 112px; padding: 14px 12px; gap: 16px; font-size: 1rem; }
+  .demande__types svg { width: 28px; }
+  .demande__types .demande__coche { top: 14px; right: 8px; width: 16px; }
+  .demande__actions .btn { flex: 1 1 100%; }
+}

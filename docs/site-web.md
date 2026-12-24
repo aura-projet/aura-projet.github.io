@@ -203,8 +203,11 @@ aucune demande n’est transmise et le site affiche un échec. FormSubmit ne
 demande pas de compte. État au 24/12/2026 : le mail d’activation est parti vers
 la boîte support, il reste à cliquer sur « Activate Form ».
 
-FormSubmit est lent : 43 secondes mesurées pour une réponse. Le formulaire
-attend donc jusqu’à une minute avant de proposer de copier le texte.
+FormSubmit est lent : 43 secondes mesurées pour une réponse, puis plus d’une
+minute. Le formulaire attend donc jusqu’à deux minutes et demie. Sans réponse
+après 30 secondes ou plus, il écrit que la demande est probablement partie et
+qu’il ne faut pas la renvoyer tout de suite. Une coupure plus rapide est un
+problème de connexion : le site propose alors de copier le texte.
 
 Le visiteur donne son accord avant l’envoi, un champ piège et un petit calcul
 écartent les robots. Le site n’affiche « envoyé » que si FormSubmit le

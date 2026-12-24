@@ -494,7 +494,8 @@
  "Unknown device on the cable": "Unbekanntes Gerät am Kabel",
  "A device never seen before has just been plugged into port 7. Its address is not on the list of known devices.": "An Port 7 wurde gerade ein noch nie gesehenes Gerät angeschlossen. Seine Adresse steht nicht auf der Liste der bekannten Geräte.",
  "Ask who it belongs to. If it should be here, add it to the known devices.": "Fragen Sie, wem es gehört. Wenn es hierher gehört, nehmen Sie es in die bekannten Geräte auf.",
- "Sending… This can take a minute.": "Wird gesendet… Das kann eine Minute dauern.",
+ "Sending… This can take one or two minutes. Keep this page open.": "Wird gesendet… Das kann ein bis zwei Minuten dauern. Lassen Sie diese Seite geöffnet.",
+ "The sending service has not answered yet. Your request has probably been sent: do not send it again right away.": "Der Versanddienst hat noch nicht geantwortet. Ihre Anfrage wurde wahrscheinlich gesendet: Senden Sie sie nicht sofort noch einmal.",
  "The images are loading…": "Die Bilder werden geladen…",
  "The atmosphere photos (cabinet, switch, server, router, desk) are AI images generated with Gemini (Google), not our own equipment. The images of the hardware being taken apart are not photos: we modelled it, then rendered it with Blender. The dashboard demonstration was written for this site: its network, names and figures are made up.": "Die Stimmungsfotos (Schrank, Switch, Server, Router, Schreibtisch) sind mit Gemini (Google) erzeugte KI-Bilder und zeigen nicht unsere eigene Hardware. Die Bilder der zerlegten Hardware sind keine Fotos: Wir haben sie modelliert und mit Blender gerendert. Die Vorführung des Dashboards wurde für diese Website geschrieben: Netz, Namen und Messwerte sind erfunden."
 }

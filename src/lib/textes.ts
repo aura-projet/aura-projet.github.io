@@ -150,9 +150,10 @@ export const DEMANDE = {
     note: 'L’équipe reçoit votre message par e-mail, relayé par FormSubmit.', confidentialite: 'Confidentialité',
     eCourt: 'Écrivez au moins 10 caractères.', eMail: 'Cette adresse e-mail n’est pas valide.',
     eAccord: 'Cochez la case pour envoyer.', eCalcul: 'Ce n’est pas le bon résultat.',
-    attente: 'Envoi en cours… Cela peut prendre une minute.', ok: 'Message envoyé. Merci !', autre: 'Écrire une autre demande', secours: 'Vous pouvez aussi copier le texte et l’envoyer à',
+    attente: 'Envoi en cours… Cela peut prendre une à deux minutes. Gardez cette page ouverte.', ok: 'Message envoyé. Merci !', autre: 'Écrire une autre demande', secours: 'Vous pouvez aussi copier le texte et l’envoyer à',
     refus: 'L’envoi n’a pas marché. Votre texte est gardé, réessayez dans un moment.',
     reseau: 'Nous ne savons pas si le message est arrivé. Vérifiez votre connexion avant de le renvoyer.',
+    tard: 'Le service d’envoi n’a pas encore répondu. Votre demande est probablement partie : ne la renvoyez pas tout de suite.',
     vite: 'Attendez deux ou trois secondes, puis réessayez.', copieKo: 'La copie a échoué. Sélectionnez le texte à la main.',
   },
   en: {
@@ -165,9 +166,10 @@ export const DEMANDE = {
     note: 'The team receives your message by email, relayed by FormSubmit.', confidentialite: 'Privacy',
     eCourt: 'Write at least 10 characters.', eMail: 'This email address is not valid.',
     eAccord: 'Tick the box to send.', eCalcul: 'That is not the right result.',
-    attente: 'Sending… This can take a minute.', ok: 'Message sent. Thank you!', autre: 'Write another request', secours: 'You can also copy the text and send it to',
+    attente: 'Sending… This can take one or two minutes. Keep this page open.', ok: 'Message sent. Thank you!', autre: 'Write another request', secours: 'You can also copy the text and send it to',
     refus: 'Sending did not work. Your text is kept, try again in a moment.',
     reseau: 'We cannot tell whether the message arrived. Check your connection before sending it again.',
+    tard: 'The sending service has not answered yet. Your request has probably been sent: do not send it again right away.',
     vite: 'Wait two or three seconds, then try again.', copieKo: 'Copying failed. Select the text by hand.',
   },
 };

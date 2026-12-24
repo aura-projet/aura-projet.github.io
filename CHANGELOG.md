@@ -8,6 +8,12 @@ Rubriques : **Ajouté**, **Modifié**, **Corrigé**, **Supprimé**, **Sécurité
 
 ---
 
+## 2026-12-24 · Attente du formulaire
+
+### Corrigé
+
+- Idées et support : le formulaire attend deux minutes et demie au lieu d'une, car FormSubmit répond parfois en plus d'une minute. Sans réponse, il écrit que la demande est probablement partie, pour éviter un double envoi.
+
 ## 2026-12-24 · Répartition des tâches
 
 ### Modifié

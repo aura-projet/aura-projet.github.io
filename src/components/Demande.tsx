@@ -22,6 +22,9 @@ const bloc = (d: object) => {
   const octets = new TextEncoder().encode(JSON.stringify(d));
   return `AURA1:${btoa(String.fromCharCode(...octets)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '')}:FIN`;
 };
+/* FormSubmit met parfois plus d'une minute à répondre. Safari coupe avant nous : passé LENT, la demande est sans doute partie. */
+const ATTENTE = 150_000;
+const LENT = 30_000;
 const nouveauCalcul = () => ({ a: 1 + Math.floor(Math.random() * 9), b: 1 + Math.floor(Math.random() * 9) });
 type Erreurs = Partial<Record<'message' | 'email' | 'accord' | 'calcul', string>>;
 
@@ -116,7 +119,8 @@ export default function Demande() {
     setEchec(false);
     setEtat({ texte: t.attente, ton: 'neutre' });
     const arret = new AbortController();
-    const minuteur = setTimeout(() => arret.abort(), 60000);
+    const depart = Date.now();
+    const minuteur = setTimeout(() => arret.abort(), ATTENTE);
     try {
       const r = await fetch(adresseEnvoi, { method: 'POST', body: donnees, headers: { Accept: 'application/json' }, signal: arret.signal, credentials: 'omit', redirect: 'error', referrerPolicy: 'origin' });
       // FormSubmit répond 200 même quand il refuse : seul « success » compte.
@@ -128,7 +132,10 @@ export default function Demande() {
         setEtat(null);
         setEnvoye(true);
       }
-    } catch { setEchec(true); setEtat({ texte: t.reseau, ton: 'bad' }); }
+    } catch {
+      if (Date.now() - depart >= LENT) setEtat({ texte: t.tard, ton: 'neutre' });
+      else { setEchec(true); setEtat({ texte: t.reseau, ton: 'bad' }); }
+    }
     finally { clearTimeout(minuteur); setOccupe(false); }
   }
 

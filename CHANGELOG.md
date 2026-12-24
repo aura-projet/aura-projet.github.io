@@ -8,6 +8,12 @@ Rubriques : **Ajouté**, **Modifié**, **Corrigé**, **Supprimé**, **Sécurité
 
 ---
 
+## 2026-12-24 · Répartition des tâches
+
+### Modifié
+
+- Page Équipe : Mathys a fait le front-end du tableau de bord, Yanis aide sur l'interface, front-end et back-end.
+
 ## 2026-12-24 · Démontage du matériel rendu avec Blender
 
 ### Modifié

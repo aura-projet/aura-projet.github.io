@@ -1,13 +1,14 @@
 ---
 import Page from '../layouts/Page.astro';
 import '../styles/equipe.css';
-import { Bot, Box, BrainCircuit, CalendarCheck, Clapperboard, Container, LayoutDashboard, Palette, PlugZap, RadioTower, Scale, ShieldAlert, ThermometerSun, Users } from 'lucide-react';
+import { Bot, Box, BrainCircuit, CalendarCheck, Clapperboard, Container, LayoutDashboard, MonitorCog, Palette, PlugZap, RadioTower, Scale, ShieldAlert, ThermometerSun, Users } from 'lucide-react';
 
 const equipe = [
   { prenom: 'Yanis', nom: 'Lameche', couleur: 'lavande', role: 'Chef de projet', roleEn: 'Project lead', taches: [
     [CalendarCheck, 'Planning et suivi avec le tuteur', 'Planning and follow-up with the tutor'],
     [PlugZap, 'Plugin qui relie Kismet à NetAlertX', 'Plugin linking Kismet to NetAlertX'],
     [BrainCircuit, 'AURA Core : liste des appareils connus et règles', 'AURA Core: list of known devices and rules'],
+    [MonitorCog, 'Aide sur l’interface du tableau de bord, front-end et back-end', 'Help with the dashboard interface, front end and back end'],
     [RadioTower, 'Sonde Wi-Fi', 'Wi-Fi probe'] ] },
   { prenom: 'Baptiste', nom: 'Faure--Streiff', couleur: 'ciel', role: 'Sécurité et infrastructure', roleEn: 'Security and infrastructure', taches: [
     [ShieldAlert, 'Analyse de risque et protection du serveur', 'Risk analysis and server hardening'],
@@ -19,7 +20,7 @@ const equipe = [
     [Scale, 'Cadre légal', 'Legal framework'],
     [Users, 'Tests avec des utilisateurs et guide', 'User tests and guide'] ] },
   { prenom: 'Mathys', nom: 'Pannetier', couleur: 'corail', role: 'Interface et conception', roleEn: 'Interface and design', taches: [
-    [LayoutDashboard, 'Tableau de bord web', 'Web dashboard'],
+    [LayoutDashboard, 'Front-end du tableau de bord web', 'Front end of the web dashboard'],
     [Box, 'Boîtiers imprimés en 3D', '3D-printed cases'],
     [Clapperboard, 'Affiche et vidéo', 'Poster and video'] ] },
 ] as const;

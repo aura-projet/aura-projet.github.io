@@ -54,8 +54,8 @@ The site is in French, English, Spanish, German and Italian.
 
 ### Pi-hole and Chasing Your Tail
 
-[Pi-hole](https://pi-hole.net/) is a DNS server that refuses advertising and tracking domains. On our Raspberry Pi, it
-filters ads for every device that uses it.
+[Pi-hole](https://pi-hole.net/) is a DNS server that refuses advertising and tracking domains. On our
+Raspberry Pi, it filters ads for the devices connected to the probe's "AURA" Wi-Fi, with nothing to set up on them.
 [Chasing Your Tail](https://github.com/ArgeliusLabs/Chasing-Your-Tail-NG), by Matt Edmondson, looks for Wi-Fi devices
 that stay around you. We rewrote its method for our probe. Both have a screen in the AURA dashboard and a
 [section on the site](https://aura-projet.github.io/le-projet.html#outils).

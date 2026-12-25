@@ -505,9 +505,9 @@
  "Two tools added to the probe": "Dos herramientas añadidas a la sonda",
  "The probe is always on and already listens to Wi-Fi. We also use it to filter ads and to notice a device that keeps coming back.": "La sonda está siempre encendida y ya escucha el Wi-Fi. También la usamos para filtrar la publicidad y para notar un dispositivo que vuelve una y otra vez.",
  "Pi-hole, against ads and trackers": "Pi-hole, contra la publicidad y el rastreo",
- "Before opening a page, a device asks a DNS server for the site’s address. Pi-hole takes that role and refuses advertising and tracking domains. You only set this DNS server on the phone, computer or TV, with nothing to install.": "Antes de abrir una página, un dispositivo pide la dirección del sitio a un servidor DNS. Pi-hole responde en su lugar y rechaza los dominios de publicidad y de rastreo. Basta con indicar este servidor DNS en el teléfono, el ordenador o el televisor, sin instalar nada.",
+ "Before opening a page, a device asks a DNS server for the site’s address. Pi-hole takes that role and refuses advertising and tracking domains. The probe broadcasts an “AURA” Wi-Fi: a phone, computer or TV that connects to it is filtered, with nothing to set up or install.": "Antes de abrir una página, un dispositivo pide la dirección del sitio a un servidor DNS. Pi-hole responde en su lugar y rechaza los dominios de publicidad y de rastreo. La sonda emite un wifi «AURA»: un teléfono, un ordenador o un televisor que se conecta a él queda filtrado, sin configurar ni instalar nada.",
  "AURA shows the share of blocked requests and the most blocked domains. The administrator can pause filtering when a site stops working.": "AURA muestra la proporción de peticiones bloqueadas y los dominios más bloqueados. El administrador puede pausar el filtrado si un sitio deja de funcionar.",
- "An ad served by the same domain as the video, as on YouTube, still gets through.": "Un anuncio servido por el mismo dominio que el vídeo, como en YouTube, pasa igualmente.",
+ "Devices that stay on the site’s own Wi-Fi are not filtered. An ad served by the same domain as the video, as on YouTube, still gets through.": "Los dispositivos que siguen en el wifi del lugar no se filtran. Un anuncio servido por el mismo dominio que el vídeo, como en YouTube, pasa igualmente.",
  "Pi-hole website": "Sitio de Pi-hole",
  "Requests from a phone, made-up example": "Peticiones de un teléfono, ejemplo ficticio",
  "Allowed": "Permitido",
@@ -530,6 +530,6 @@
  "Persistent": "Persistente",
  "The Raspberry Pi has 1 GB of memory: we keep it for listening and DNS filtering. The rules, the alerts and AURA’s history are on the server.": "La Raspberry Pi tiene 1 GB de memoria: la reservamos para la escucha y el filtrado DNS. Las reglas, las alertas y el historial de AURA están en el servidor.",
  "Pi-hole": "Pi-hole",
- "Filters ads for the devices that use it as their DNS server.": "Filtra la publicidad para los dispositivos que lo usan como servidor DNS.",
+ "Filters ads for the devices connected to the probe’s “AURA” Wi-Fi.": "Filtra la publicidad para los dispositivos conectados al wifi «AURA» de la sonda.",
  "Anti-stalking method": "Método antirrastreo"
 }

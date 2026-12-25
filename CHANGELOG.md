@@ -14,7 +14,7 @@ Rubriques : **Ajouté**, **Modifié**, **Corrigé**, **Supprimé**, **Sécurité
 
 - Page Le projet : section « Deux outils ajoutés à la sonde ». Elle explique à quoi servent Pi-hole et Chasing Your Tail, avec un exemple fictif et la limite de chacun.
 - Les deux outils sont aussi sur l'accueil et dans les licences du comparatif. La FAQ répond à « AURA bloque-t-il les publicités ? ».
-- La section précise que Pi-hole filtre les appareils réglés sur lui comme serveur DNS.
+- La section précise quels appareils sont filtrés : ceux qui sont connectés au Wi-Fi « AURA » émis par la sonde, sans aucun réglage.
 - Pi-hole passe de « Simulé » à « En place » : il tourne sur la sonde et le tableau de bord lit ses chiffres.
 - README en anglais et en français (`README.fr.md`), avec deux schémas et des captures du site dans `docs/captures/`.
 

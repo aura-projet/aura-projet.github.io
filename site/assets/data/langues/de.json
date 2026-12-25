@@ -500,7 +500,7 @@
  "Filters ads through DNS. We read its API, as a separate program.": "Filtert Werbung über DNS. Wir lesen seine API, als eigenständiges Programm.",
  "Spots a Wi-Fi device that follows us. We borrow its method, rewritten.": "Erkennt ein WLAN-Gerät, das uns folgt. Wir übernehmen die Methode, neu geschrieben.",
  "Does AURA block ads?": "Blockiert AURA Werbung?",
- "That is the job of <a class=\"lien\" href=\"le-projet.html#outils\">Pi-hole</a>, which we are adding to the probe. It keeps the list of sites each device asks for, 30 days with our setting, so people on the network must be told before it is turned on.": "Das übernimmt <a class=\"lien\" href=\"le-projet.html#outils\">Pi-hole</a>, das wir der Sonde hinzufügen. Es speichert, welche Seiten jedes Gerät anfragt, mit unserer Einstellung 30 Tage lang. Deshalb müssen die Personen im Netzwerk vor dem Einschalten informiert werden.",
+ "That is the job of <a class=\"lien\" href=\"le-projet.html#outils\">Pi-hole</a>, which we added to the probe. It keeps the list of sites each device asks for, 30 days with our setting, so people on the network must be told before it is turned on.": "Das übernimmt <a class=\"lien\" href=\"le-projet.html#outils\">Pi-hole</a>, das wir der Sonde hinzugefügt haben. Es speichert, welche Seiten jedes Gerät anfragt, mit unserer Einstellung 30 Tage lang. Deshalb müssen die Personen im Netzwerk vor dem Einschalten informiert werden.",
  "Ad filtering": "Werbefilter",
  "Two tools added to the probe": "Zwei Werkzeuge zusätzlich auf der Sonde",
  "The probe is always on and already listens to Wi-Fi. We also use it to filter ads and to notice a device that keeps coming back.": "Die Sonde ist immer an und hört das WLAN bereits ab. Wir nutzen sie auch, um Werbung zu filtern und ein Gerät zu bemerken, das immer wieder auftaucht.",
@@ -530,6 +530,6 @@
  "Persistent": "Dauerhaft",
  "The Raspberry Pi has 1 GB of memory: we keep it for listening and DNS filtering. The rules, the alerts and AURA’s history are on the server.": "Der Raspberry Pi hat 1 GB Speicher: Wir reservieren ihn für das Abhören und die DNS-Filterung. Die Regeln, die Meldungen und der Verlauf von AURA liegen auf dem Server.",
  "Pi-hole": "Pi-hole",
- "Being installed. Will filter ads for the devices that use it as their DNS server.": "Wird gerade installiert. Filtert dann Werbung für die Geräte, die es als DNS-Server nutzen.",
+ "Filters ads for the devices that use it as their DNS server.": "Filtert Werbung für die Geräte, die es als DNS-Server nutzen.",
  "Anti-stalking method": "Methode gegen Verfolgung"
 }

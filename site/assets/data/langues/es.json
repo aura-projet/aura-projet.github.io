@@ -500,7 +500,7 @@
  "Filters ads through DNS. We read its API, as a separate program.": "Filtra la publicidad por DNS. Leemos su API, como un programa aparte.",
  "Spots a Wi-Fi device that follows us. We borrow its method, rewritten.": "Detecta un dispositivo Wi-Fi que nos sigue. Retomamos su método, reescrito.",
  "Does AURA block ads?": "¿AURA bloquea la publicidad?",
- "That is the job of <a class=\"lien\" href=\"le-projet.html#outils\">Pi-hole</a>, which we are adding to the probe. It keeps the list of sites each device asks for, 30 days with our setting, so people on the network must be told before it is turned on.": "De eso se encarga <a class=\"lien\" href=\"le-projet.html#outils\">Pi-hole</a>, que estamos añadiendo a la sonda. Guarda la lista de sitios que pide cada dispositivo, 30 días con nuestro ajuste: hay que avisar a las personas de la red antes de activarlo.",
+ "That is the job of <a class=\"lien\" href=\"le-projet.html#outils\">Pi-hole</a>, which we added to the probe. It keeps the list of sites each device asks for, 30 days with our setting, so people on the network must be told before it is turned on.": "De eso se encarga <a class=\"lien\" href=\"le-projet.html#outils\">Pi-hole</a>, que hemos añadido a la sonda. Guarda la lista de sitios que pide cada dispositivo, 30 días con nuestro ajuste: hay que avisar a las personas de la red antes de activarlo.",
  "Ad filtering": "Filtrado de publicidad",
  "Two tools added to the probe": "Dos herramientas añadidas a la sonda",
  "The probe is always on and already listens to Wi-Fi. We also use it to filter ads and to notice a device that keeps coming back.": "La sonda está siempre encendida y ya escucha el Wi-Fi. También la usamos para filtrar la publicidad y para notar un dispositivo que vuelve una y otra vez.",
@@ -530,6 +530,6 @@
  "Persistent": "Persistente",
  "The Raspberry Pi has 1 GB of memory: we keep it for listening and DNS filtering. The rules, the alerts and AURA’s history are on the server.": "La Raspberry Pi tiene 1 GB de memoria: la reservamos para la escucha y el filtrado DNS. Las reglas, las alertas y el historial de AURA están en el servidor.",
  "Pi-hole": "Pi-hole",
- "Being installed. Will filter ads for the devices that use it as their DNS server.": "En instalación. Filtrará la publicidad para los dispositivos que lo usen como servidor DNS.",
+ "Filters ads for the devices that use it as their DNS server.": "Filtra la publicidad para los dispositivos que lo usan como servidor DNS.",
  "Anti-stalking method": "Método antirrastreo"
 }

@@ -33,7 +33,7 @@ const passages = [
 /* Ce qui tourne sur chaque machine. Un logo quand l'outil en a un, une icône sinon. */
 const surLePi = [
   { nom: 'Kismet', logo: 'kismet.svg', texte: 'Écoute le Wi-Fi et donne ses relevés à AURA, en lecture seule.', en: 'Listens to Wi-Fi and gives its readings to AURA, read-only.' },
-  { nom: 'Pi-hole', logo: 'pihole.svg', texte: 'En cours d’installation. Filtrera la publicité pour les appareils qui l’utilisent comme serveur DNS.', en: 'Being installed. Will filter ads for the devices that use it as their DNS server.' },
+  { nom: 'Pi-hole', logo: 'pihole.svg', texte: 'Filtre la publicité pour les appareils qui l’utilisent comme serveur DNS.', en: 'Filters ads for the devices that use it as their DNS server.' },
   { nom: 'Relance automatique', nomEn: 'Automatic restart', icone: RefreshCw, texte: 'L’antenne est débranchée puis rebranchée ? Kismet repart seul.', en: 'Antenna unplugged and plugged back in? Kismet restarts on its own.' },
   { nom: 'Tailscale', icone: LockKeyhole, texte: 'Relie la sonde au serveur par un réseau privé chiffré.', en: 'Links the probe to the server over an encrypted private network.' },
   { nom: 'SSH', icone: TerminalSquare, texte: 'Nous sert à la dépanner à distance.', en: 'Lets us repair it remotely.' },
@@ -101,7 +101,7 @@ const machines = [
       <div class="ajout teinte-ciel">
         <div class="ajout__texte">
           <h3 data-en="Pi-hole, against ads and trackers">Pi-hole, contre la publicité et le pistage</h3>
-          <span class="etat etat--warn" data-en="Simulated">Simulé</span>
+          <span class="etat etat--ok" data-en="Working">En place</span>
           <p data-en="Before opening a page, a device asks a DNS server for the site’s address. Pi-hole takes that role and refuses advertising and tracking domains. You only set this DNS server on the phone, computer or TV, with nothing to install.">Avant d’ouvrir une page, un appareil demande l’adresse du site à un serveur DNS. Pi-hole tient ce rôle et refuse les domaines de publicité et de pistage. Il suffit de régler ce serveur DNS sur le téléphone, l’ordinateur ou la télévision, sans rien installer.</p>
           <p data-en="AURA shows the share of blocked requests and the most blocked domains. The administrator can pause filtering when a site stops working.">AURA affiche la part de demandes bloquées et les domaines les plus refusés. L’administrateur peut mettre le filtrage en pause si un site ne marche plus.</p>
           <p class="ajout__limite" data-en="An ad served by the same domain as the video, as on YouTube, still gets through.">Une publicité servie par le même domaine que la vidéo, comme sur YouTube, passe quand même.</p>

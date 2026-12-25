@@ -11,6 +11,8 @@ nominatif). Les marques restent la propriété de leurs titulaires.
 | `python.png` | logo officiel Python Software Foundation | |
 | `fastapi.svg` | Simple Icons, glyphe `fastapi` (CC0) | couleur de marque `#009688` |
 | `sqlite.svg` | logo officiel SQLite (domaine public) | signature horizontale |
+| `pihole.svg` | Simple Icons, glyphe `pihole` (CC0) | couleur de marque `#96060C` |
+| `chasing-your-tail.svg` | repère dessiné par nous | Chasing Your Tail ne publie pas de logo |
 | `d3.svg` | Simple Icons, glyphe `d3dotjs` (CC0) | couleur de marque `#F9A03C` |
 | `netdisco.svg` | repère dessiné par nous | Netdisco ne publie pas de logo réutilisable |
 | `rtl433.svg` | repère dessiné par nous | rtl_433 ne publie pas de logo |

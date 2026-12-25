@@ -8,6 +8,22 @@ Rubriques : **Ajouté**, **Modifié**, **Corrigé**, **Supprimé**, **Sécurité
 
 ---
 
+## 2026-12-25 · Pi-hole et Chasing Your Tail
+
+### Ajouté
+
+- Page Le projet : section « Deux outils ajoutés à la sonde ». Elle explique à quoi servent Pi-hole et Chasing Your Tail, avec un exemple fictif et la limite de chacun.
+- Les deux outils sont aussi sur l'accueil et dans les licences du comparatif. La FAQ répond à « AURA bloque-t-il les publicités ? ».
+- README en anglais et en français (`README.fr.md`), avec deux schémas et des captures du site dans `docs/captures/`.
+
+### Corrigé
+
+- Accueil : l'étiquette « Sonde Wi-Fi » sortait de l'écran en anglais, en espagnol et en italien entre 1100 et 1400 px de large.
+
+### Modifié
+
+- Page Le projet, « Qui fait tourner quoi » : Pi-hole apparaît sur le Raspberry Pi, en cours d'installation.
+
 ## 2026-12-24 · Pare-feu contrôlé
 
 ### Modifié

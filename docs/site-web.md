@@ -30,7 +30,7 @@ boutons, mêmes couleurs d’icônes. Les règles sont dans [`DESIGN.md`](../DES
 | Page | Rôle |
 |---|---|
 | `index.html` | Accueil, parcours d’une alerte en trois photos animées, démonstration du dashboard, vue éclatée du matériel, technologies |
-| `le-projet.html` | Une alerte minute par minute, quatre situations détectées, services de chaque machine et carte de 32 Go |
+| `le-projet.html` | Une alerte minute par minute, quatre situations détectées, Pi-hole et Chasing Your Tail (`#outils`), services de chaque machine et carte de 32 Go |
 | `comparatif.html`, `faq.html`, `equipe.html` | Comparatif, questions fréquentes et équipe |
 | `securite.html` | Données, systèmes, réseau et pare-feu, disponibilité, avec ce qui est en place, en cours ou prévu |
 | `suggestions.html` | Idées et support |
@@ -70,6 +70,7 @@ site/assets/
 ├── img/demontage/               101 images du démontage, en deux tailles
 ├── img/materiel/, tech/, brand/ matériel réel, technologies, logos
 └── qr/                          QR codes générés : ne pas modifier à la main
+docs/captures/                   captures des README, en français et en anglais
 tools/verifier_langues.mjs       vérifie que rien ne manque dans les langues
 tools/rendu3d/                   maquette du matériel et rendu Blender
 tools/generate_qr.py             génère site/assets/qr/ à partir de config.json

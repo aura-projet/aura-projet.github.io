@@ -2,7 +2,7 @@
 import Page from '../layouts/Page.astro';
 import '../styles/projet.css';
 import Frise from '../components/Frise';
-import { ArrowRight, Database, LayoutDashboard, LockKeyhole, RadioTower, RefreshCw, Scale, TerminalSquare } from 'lucide-react';
+import { ArrowRight, Ban, Check, Database, LayoutDashboard, LockKeyhole, RadioTower, RefreshCw, Scale, TerminalSquare } from 'lucide-react';
 
 const situations = [
   { image: 'inconnu', couleur: 'corail', titre: 'Un appareil inconnu', titreEn: 'An unknown device',
@@ -15,9 +15,25 @@ const situations = [
     texte: 'Plusieurs adresses arrivent derrière un seul port. Testé sur des données simulées pour l’instant.', en: 'Several addresses show up behind a single port. Tested on simulated data for now.', etat: 'Simulé', etatEn: 'Simulated', ton: 'warn' },
 ];
 
+/* Exemple fictif de demandes DNS vues par Pi-hole. */
+const demandes: [string, boolean][] = [
+  ['journal.example', true],
+  ['publicite.example', false],
+  ['meteo.example', true],
+  ['pistage.example', false],
+];
+/* Exemple fictif : un appareil par ligne, une case par tranche de cinq minutes, de la plus ancienne à maintenant. */
+const tranches = ['15-20', '10-15', '5-10', '0-5'];
+const passages = [
+  { nom: 'Téléphone A', en: 'Phone A', vus: [0, 0, 0, 1], bilan: 'Entendu à l’instant', bilanEn: 'Just heard', ton: 'neutre' },
+  { nom: 'Téléphone B', en: 'Phone B', vus: [0, 1, 0, 1], bilan: 'Revenu', bilanEn: 'Came back', ton: 'neutre' },
+  { nom: 'Téléphone C', en: 'Phone C', vus: [1, 1, 1, 1], bilan: 'Persistant', bilanEn: 'Persistent', ton: 'warn' },
+];
+
 /* Ce qui tourne sur chaque machine. Un logo quand l'outil en a un, une icône sinon. */
 const surLePi = [
   { nom: 'Kismet', logo: 'kismet.svg', texte: 'Écoute le Wi-Fi et donne ses relevés à AURA, en lecture seule.', en: 'Listens to Wi-Fi and gives its readings to AURA, read-only.' },
+  { nom: 'Pi-hole', logo: 'pihole.svg', texte: 'En cours d’installation. Filtrera la publicité pour les appareils qui l’utilisent comme serveur DNS.', en: 'Being installed. Will filter ads for the devices that use it as their DNS server.' },
   { nom: 'Relance automatique', nomEn: 'Automatic restart', icone: RefreshCw, texte: 'L’antenne est débranchée puis rebranchée ? Kismet repart seul.', en: 'Antenna unplugged and plugged back in? Kismet restarts on its own.' },
   { nom: 'Tailscale', icone: LockKeyhole, texte: 'Relie la sonde au serveur par un réseau privé chiffré.', en: 'Links the probe to the server over an encrypted private network.' },
   { nom: 'SSH', icone: TerminalSquare, texte: 'Nous sert à la dépanner à distance.', en: 'Lets us repair it remotely.' },
@@ -74,11 +90,76 @@ const machines = [
       </p>
     </div>
   </section>
-  <section class="bande bande--fond" id="services" aria-labelledby="titre-services">
+
+  <section class="bande bande--fond" id="outils" aria-labelledby="titre-outils">
+    <div class="cadre">
+      <div class="tete-section">
+        <h2 id="titre-outils" data-en="Two tools added to the probe">Deux outils ajoutés à la sonde</h2>
+        <p class="chapo" data-en="The probe is always on and already listens to Wi-Fi. We also use it to filter ads and to notice a device that keeps coming back.">La sonde reste allumée et écoute déjà le Wi-Fi. Nous nous en servons aussi pour filtrer la publicité et pour remarquer un appareil qui revient sans cesse.</p>
+      </div>
+
+      <div class="ajout teinte-ciel">
+        <div class="ajout__texte">
+          <h3 data-en="Pi-hole, against ads and trackers">Pi-hole, contre la publicité et le pistage</h3>
+          <span class="etat etat--warn" data-en="Simulated">Simulé</span>
+          <p data-en="Before opening a page, a device asks a DNS server for the site’s address. Pi-hole takes that role and refuses advertising and tracking domains. Phones, computers and TVs benefit from it with nothing to install.">Avant d’ouvrir une page, un appareil demande l’adresse du site à un serveur DNS. Pi-hole tient ce rôle et refuse les domaines de publicité et de pistage. Téléphones, ordinateurs et télévisions en profitent sans rien installer.</p>
+          <p data-en="AURA shows the share of blocked requests and the most blocked domains. The administrator can pause filtering when a site stops working.">AURA affiche la part de demandes bloquées et les domaines les plus refusés. L’administrateur peut mettre le filtrage en pause si un site ne marche plus.</p>
+          <p class="ajout__limite" data-en="An ad served by the same domain as the video, as on YouTube, still gets through.">Une publicité servie par le même domaine que la vidéo, comme sur YouTube, passe quand même.</p>
+          <a class="lien" href="https://pi-hole.net/" target="_blank" rel="noopener noreferrer" data-en="Pi-hole website">Site de Pi-hole</a>
+        </div>
+        <figure class="ajout__figure">
+          <figcaption data-en="Requests from a phone, made-up example">Demandes d’un téléphone, exemple fictif</figcaption>
+          <ul class="demandes" role="list">
+            {demandes.map(([domaine, passe]) => (
+              <li class={passe ? 'demande--ok' : 'demande--non'}>
+                {passe ? <Check size={20} strokeWidth={2.6} aria-hidden="true" /> : <Ban size={20} strokeWidth={2.4} aria-hidden="true" />}
+                <span>{domaine}</span>
+                {passe ? <strong data-en="Allowed">Autorisé</strong> : <strong data-en="Blocked">Bloqué</strong>}
+              </li>
+            ))}
+          </ul>
+        </figure>
+      </div>
+
+      <div class="ajout teinte-rose">
+        <div class="ajout__texte">
+          <h3 data-en="Chasing Your Tail, to know if you are being followed">Chasing Your Tail, pour savoir si l’on est suivi</h3>
+          <span class="etat etat--warn" data-en="Simulated">Simulé</span>
+          <p data-en="Matt Edmondson presented this tool at Black Hat USA in 2022. It listens to nearby Wi-Fi devices and flags the ones that are still there several minutes, or several places, later.">Matt Edmondson a présenté cet outil à Black Hat USA en 2022. Il écoute les appareils Wi-Fi proches et signale ceux qui sont encore là plusieurs minutes, ou plusieurs lieux, plus tard.</p>
+          <p data-en="We rewrote its method for the Kismet readings. AURA compares four five-minute slices, then the places where we take the probe. Known devices are left out.">Nous avons réécrit sa méthode pour les relevés de Kismet. AURA compare quatre tranches de cinq minutes, puis les lieux où nous emportons la sonde. Les appareils connus sont écartés.</p>
+          <p class="ajout__limite" data-en="A neighbour also stays nearby: AURA flags a presence, it does not prove that someone is following you. 2.4&nbsp;GHz Wi-Fi only, no Bluetooth or AirTag.">Un voisin aussi reste à proximité : AURA signale une présence, sans prouver un suivi. Wi-Fi 2,4&nbsp;GHz seulement, ni Bluetooth ni AirTag.</p>
+          <a class="lien" href="https://github.com/ArgeliusLabs/Chasing-Your-Tail-NG" target="_blank" rel="noopener noreferrer" data-en="Chasing Your Tail repository">Dépôt de Chasing Your Tail</a>
+        </div>
+        <figure class="ajout__figure">
+          <figcaption data-en="Who is still there? Made-up example">Qui est encore là ? Exemple fictif</figcaption>
+          <table class="passages">
+            <thead>
+              <tr>
+                <th scope="col" data-en="Minutes ago">Il y a (min)</th>
+                {tranches.map((t) => <th scope="col">{t}</th>)}
+                <th scope="col"><span class="lecteur" data-en="Result">Résultat</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {passages.map((p) => (
+                <tr>
+                  <th scope="row" data-en={p.en}>{p.nom}</th>
+                  {p.vus.map((vu) => <td><i class={vu ? 'passage passage--vu' : 'passage'} aria-hidden="true"></i>{vu ? <span class="lecteur" data-en="heard">entendu</span> : <span class="lecteur" data-en="absent">absent</span>}</td>)}
+                  <td class={`passages__bilan passages__bilan--${p.ton}`} data-en={p.bilanEn}>{p.bilan}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="bande" id="services" aria-labelledby="titre-services">
     <div class="cadre">
       <div class="tete-section">
         <h2 id="titre-services" data-en="Who runs what">Qui fait tourner quoi</h2>
-        <p class="chapo" data-en="The Raspberry Pi has 1&nbsp;GB of memory: we keep it for listening. Everything that computes or stores is on the server.">Le Raspberry Pi a 1&nbsp;Go de mémoire : nous le gardons pour l’écoute. Tout ce qui calcule ou stocke est sur le serveur.</p>
+        <p class="chapo" data-en="The Raspberry Pi has 1&nbsp;GB of memory: we keep it for listening and DNS filtering. The rules, the alerts and AURA’s history are on the server.">Le Raspberry Pi a 1&nbsp;Go de mémoire : nous le gardons pour l’écoute et le filtrage DNS. Les règles, les alertes et l’historique d’AURA sont sur le serveur.</p>
       </div>
       <div class="machines">
         {machines.map((m) => (

@@ -11,6 +11,33 @@
 .etat--ok::before { background: var(--ton); }
 .etat--warn { --ton: var(--warn); }
 .suite { margin-top: clamp(40px, 5vw, 64px); }
+/* Outils ajoutés : le texte à gauche, un exemple à droite. */
+.ajout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: center; padding-block: clamp(32px, 4vw, 52px); border-top: 3px solid var(--teinte); }
+.ajout:last-child { padding-bottom: 0; }
+.ajout__texte { display: grid; gap: 14px; justify-items: start; }
+.ajout h3 { font-size: clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem); }
+.ajout__texte p { max-width: 36rem; color: var(--ink-2); }
+.ajout__limite { padding-left: 14px; border-left: 2px solid var(--line); }
+.ajout__figure { min-width: 0; margin: 0; padding: clamp(18px, 2.4vw, 28px); border: 1px solid var(--line); border-radius: var(--r-3); background: var(--surface); }
+.ajout__figure figcaption { margin-bottom: 14px; color: var(--ink-3); font-size: 0.9375rem; }
+.demandes li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 14px; align-items: center; min-height: 52px; border-top: 1px solid var(--line); }
+.demandes li > svg, .demandes strong { color: var(--ton); }
+.demandes strong { font-weight: 600; }
+.demande--ok { --ton: var(--ok); }
+.demande--non { --ton: var(--bad); }
+.demande--non > span { text-decoration: line-through; text-decoration-color: var(--ink-3); }
+.passages { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.passages th { font-weight: 500; text-align: left; }
+.passages thead th { padding-bottom: 10px; color: var(--ink-3); font-size: 0.875rem; }
+.passages thead th:not(:first-child), .passages td:not(:last-child) { text-align: center; }
+.passages thead th:not(:first-child, :last-child) { width: 13%; }
+.passages tbody tr { border-top: 1px solid var(--line); }
+.passages tbody th, .passages tbody td { height: 58px; }
+.passage { display: inline-block; width: 18px; height: 18px; border: 2px solid var(--line); border-radius: 50%; vertical-align: middle; }
+.passage--vu { border-color: var(--teinte); background: var(--teinte); }
+.passages td.passages__bilan { padding-left: 12px; font-weight: 600; text-align: right; }
+.passages__bilan--neutre { color: var(--ink-2); }
+.passages__bilan--warn { color: var(--warn); }
 /* Services : une colonne par machine, reliées par le réseau privé. */
 .machines { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 3vw, 40px); }
 .machine { border-top: 3px solid var(--teinte); }
@@ -33,5 +60,17 @@
 .jauge span { padding: 10px 12px; background: color-mix(in srgb, var(--c-sarcelle) 20%, var(--surface)); text-align: right; white-space: nowrap; }
 .jauge span:first-child { background: var(--c-sarcelle); color: var(--paper); border-radius: var(--r-2) 0 0 var(--r-2); }
 .jauge span:last-child { border-radius: 0 var(--r-2) var(--r-2) 0; }
-@media (max-width: 860px) { .machines, .carte-sd { grid-template-columns: minmax(0, 1fr); } .machines { gap: 36px; } }
+@media (max-width: 860px) { .machines, .carte-sd, .ajout { grid-template-columns: minmax(0, 1fr); } .machines { gap: 36px; } }
 @media (max-width: 700px) { .situations { grid-template-columns: 1fr; } }
+/* Sur téléphone : le nom et le résultat sur une ligne, les quatre tranches dessous. */
+@media (max-width: 480px) {
+  .passages thead tr, .passages tbody tr { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: center; }
+  .passages thead tr { padding-bottom: 10px; }
+  .passages thead th, .passages thead th:not(:first-child, :last-child) { width: auto; padding: 0; }
+  .passages thead th:first-child { grid-column: 1 / -1; padding-bottom: 6px; }
+  .passages thead th:last-child { display: none; }
+  .passages tbody tr { row-gap: 10px; padding-block: 14px; }
+  .passages tbody th, .passages tbody td { height: auto; padding: 0; }
+  .passages tbody th { grid-area: 1 / 1 / 2 / 3; }
+  .passages td.passages__bilan { grid-area: 1 / 3 / 2 / 5; padding: 0; }
+}
